@@ -26,6 +26,23 @@ class TestIngest(unittest.TestCase):
         self.assertEqual(result["missing"]["Domestic_mean_consumption_KWh_per_meter"], 1)
         self.assertEqual(result["zero_all_meters"], 1)
 
+    def test_publisher_encoding(self):
+        data = RAW.replace(b"Town, East", "Ynys Môn, King’s".encode("cp1252"))
+        path = self.root.parent / "publisher.csv"
+        path.write_bytes(data)
+        result = ingest(self.root, path)
+        self.assertEqual(result["encoding"], "cp1252")
+        self.assertEqual((self.root / result["file"]).read_bytes(), data)
+        self.assertEqual(profile(RAW)["encoding"], "utf-8-sig")
+
+    def test_reconciliation(self):
+        data = RAW.replace(b",2,0,2,", b",2,0,2.000005,")
+        result = profile(data)
+        self.assertEqual(result["max_absolute_gap"]["consumption_GWh"], "0.000005")
+        self.assertEqual(result["totals_checked"]["meters_thousands"], 2)
+        partial = profile(data.replace(b",2,0,2.", b",,0,2."))
+        self.assertEqual(partial["totals_checked"]["consumption_GWh"], 1)
+
     def test_invalid(self):
         for data in (
             b"<html>",

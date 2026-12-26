@@ -34,7 +34,16 @@ HEADER = (
 
 
 def profile(raw: bytes) -> dict:
-    reader = csv.reader(io.StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
+    encoding = "utf-8-sig"
+    try:
+        text = raw.decode(encoding)
+    except UnicodeDecodeError:
+        # The December 2026 download contains Windows smart quotes and Welsh names.
+        encoding = "cp1252"
+        text = raw.decode(encoding)
+    reader = csv.reader(io.StringIO(text, newline=""), strict=True)
+    gaps = {"meters_thousands": Decimal(0), "consumption_GWh": Decimal(0)}
+    checked = Counter()
     if tuple(next(reader, [])) != HEADER:
         raise ValueError("Unexpected DESNZ header. Check the release or HTML response.")
     keys, years, missing, tokens = Counter(), Counter(), Counter(), Counter()
@@ -47,6 +56,7 @@ def profile(raw: bytes) -> dict:
             raise ValueError(f"Invalid year or LA code at line {reader.line_num}")
         keys[year, code] += 1
         years[year] += 1
+        measures = {}
         for i, (name, value) in enumerate(zip(HEADER, row)):
             value = value.strip()
             if value in ("", "Not set"):
@@ -59,12 +69,21 @@ def profile(raw: bytes) -> dict:
                     continue
                 if not number.is_finite():
                     raise ValueError(f"Nonfinite {name} at line {reader.line_num}")
+                measures[i] = number
                 if i == 6 and number == 0:
                     zero += 1
+        for start, unit in zip((4, 7), gaps):
+            if all(i in measures for i in range(start, start + 3)):
+                difference = measures[start] + measures[start + 1] - measures[start + 2]
+                gaps[unit] = max(gaps[unit], abs(difference))
+                checked[unit] += 1
     if not keys:
         raise ValueError("No data rows")
     return {
         "sha256": hashlib.sha256(raw).hexdigest(),
+        "encoding": encoding,
+        "totals_checked": dict(checked),
+        "max_absolute_gap": {unit: str(gaps[unit]) for unit in checked},
         "rows": years.total(),
         "years": dict(years),
         "distinct_codes": len({code for _, code in keys}),
