@@ -1,0 +1,11 @@
+# Source register
+
+## DESNZ annual local authority gas
+
+Department for Energy Security and Net Zero. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) except where otherwise stated. [Release](https://www.gov.uk/government/statistical-data-sets/stacked-gas-consumption-statistics-data) updated 17 December 2026, [CSV](https://assets.publishing.service.gov.uk/media/6b216830e5a4867a05ed26a9/gas_LA_stacked_2005-2025.csv), [preview](https://www.gov.uk/csv-preview/6b216830e5a4867a05ed26a9/gas_LA_stacked_2005-2025.csv). Annual, 2005–2025 advertised, 1.11 MB. Great Britain, weather corrected. The [2025 summary](https://assets.publishing.service.gov.uk/media/6b22aa11963d6bb841d0c96f/Subnational-electricity-and-gas-consumption-summary-report-2025.pdf) gives mid-May 2025 to mid-May 2026 for gas year 2025. Confirm older conventions separately.
+
+Preview accessed 26 December 2026. Local 2005 extract inspected 2026-12-26T18:28:48Z. Its SHA-256 is 2a23d704778099f128e2434c073af6e06de7a11b7346c6cb7a7b35d3969f52ac. Original CSV retrieval time and hash unavailable. See [profile](discovery.md) for units and missingness.
+
+## ONS geography
+
+[Office for National Statistics Open Geography Portal](https://geoportal.statistics.gov.uk/). Pending download and product-specific licence check. Select district boundaries and historical lookup by observed code vintage. Validate code uniqueness, unmatched codes and one-to-many changes before mapping. Never infer continuity from names.
