@@ -81,3 +81,7 @@ Ran PYTHONPATH=src ~/miniconda3/envs/ai/bin/python -m gasinsight.review twice us
 ## Development analytics integration prepared
 
 Added analytics.py, analytics_dev notebook and bundle job, scripts/analytics_dev.sh, tests and documentation. Separated EPC decoding and review computation from local filesystem writes. Ran the shared builder on local Silver with scikit-learn 1.7.1. All seven output counts and keys passed. Compared prior CSVs, with 24 model metric rows matching to 1e-10 relative tolerance and EPC coefficient/interval differences below 1e-12 absolute. All 40 unittest tests passed. YAML parsed and bash syntax passed. MLflow calls tested with a mock only. Desktop keyring blocked strict validation. No push, deployment or live tracking run yet.
+
+## Analytics deployment v4
+
+[GitHub Actions #5](https://github.com/Mohammedmz4/gasinsight-uk/actions/runs/51997907930) passed for d7e04df. Owner ran git push origin main and bash scripts/analytics_dev.sh. Strict validation and EPC upload succeeded. [Databricks run 556477196631750](https://dbc-d770efb7-5e68.cloud.databricks.com/jobs/1052296064631211/runs/556477196631750) succeeded in 94 seconds. The job completed MLflow tracking, seven Delta count checks, view creation and the completion insert. The transcript does not include the MLflow ID or a readback of the views. Added sql/verify_analytics.sql and checked its logic locally on synthetic matching, mixed and missing-run cases. Next validate dashboard queries against the published views.
