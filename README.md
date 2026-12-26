@@ -75,3 +75,5 @@ With the pinned gas and ONS snapshots present, run `PYTHONPATH=src .venv/bin/pyt
 Run `PYTHONPATH=src .venv/bin/python -m gasinsight.geography` with pinned local inputs and SQLite Silver/Gold to produce data/gas_2025.geojson. Null ratios mean no meters. Keep the embedded attribution visible on maps.
 
 After approval, `bash scripts/geography_dev.sh` validates local inputs, deploys the development bundle, stages both ONS files and runs geography_2025. The job requires the previous annual batch. Join workspace.gasinsight_dev_gold.district_sector_2025 to workspace.gasinsight_dev_silver.district_2025 on code and geometry_revision = revision. Filter to one sector when drawing a map.
+
+See [regional analysis and benchmark reproduction](docs/regional_analysis.md) for the local 2015–2025 panel.
