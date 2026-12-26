@@ -1,0 +1,3 @@
+Year,LA_Code,Region,LA,Domestic_meters_thouasands,Non_domestic_meters_thousands,All_meters_thousands,Domestic_consumption_GWh,Non_domestic_consumption_GWh,All_consumption_GWh,Domestic_mean_consumption_KWh_per_meter,Non_domestic_mean_consumption_KWh_per_meter,All_mean_consumption_kWh_per_meter,Domestic_median_consumption_kWh_per_meter,Non_domestic_median_consumption_kWh_per_meter,All_median_consumption_kWh_per_meter
+2005,TEST1,Example,"Town, East",1,0,1,2,0,2,2000,,2000,,,
+2006,TEST1,Example,"Town, East",0,0,0,0,0,0,,,,,,
