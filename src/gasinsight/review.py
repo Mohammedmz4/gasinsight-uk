@@ -78,12 +78,20 @@ def review(history, sector, quantile=0.99):
 
 
 def main():
-    history = defaultdict(lambda: defaultdict(dict))
     with closing(sqlite3.connect("file:data/lake.sqlite?mode=ro", uri=True)) as db:
         rows = db.execute("""
             SELECT sector,code,year,meters,gwh,area FROM silver
             WHERE revision=? AND year BETWEEN 2015 AND 2025 ORDER BY sector,code,year
         """, (REV,)).fetchall()
+    metrics, predictions, reviews, sensitivity = calculate(rows)
+    write("review_sensitivity.csv", sensitivity)
+    write("forest_metrics.csv", metrics)
+    write("forest_predictions.csv", predictions)
+    write("change_review.csv", sorted(reviews, key=lambda r: -r["distance"]))
+
+
+def calculate(rows):
+    history = defaultdict(lambda: defaultdict(dict))
     if len(rows) != 7700:
         raise ValueError("Incomplete panel")
     for sector, code, year, meters, gwh, area in rows:
@@ -106,10 +114,7 @@ def main():
                 sensitivity.append(dict(sector=sector, year=year, quantile=q,
                                         threshold=sample[0]["threshold"], eligible=len(sample),
                                         flagged=sum(r["flagged"] for r in sample)))
-    write("review_sensitivity.csv", sensitivity)
-    write("forest_metrics.csv", metrics)
-    write("forest_predictions.csv", predictions)
-    write("change_review.csv", sorted(reviews, key=lambda r: -r["distance"]))
+    return metrics, predictions, reviews, sensitivity
 
 
 if __name__ == "__main__":

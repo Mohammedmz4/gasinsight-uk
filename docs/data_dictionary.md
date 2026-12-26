@@ -13,3 +13,19 @@ Hard gates include duplicate trimmed keys, missing labels, invalid or negative m
 ## Local analytical panel
 
 One row per year, source code and sector for the pinned 2015–2025 revisions. The ONS name is display-only in 2025. Meters and GWh are contemporaneous outcomes. Target kWh per meter is blank for zero meters. Lag 1 and the prior three-year arithmetic mean require exact calendar labels and use only earlier gas years for that code and sector. Treat these features as retrospective until release dates and historical revisions are accounted for. Code continuity cannot rule out boundary changes.
+
+## Development analytics outputs
+
+Under workspace.gasinsight_dev_gold, history_ tables use batch_revision (MLflow run ID) plus the following keys. Each corresponding view without the history_ prefix selects the latest run listed in workspace.gasinsight_dev_ops.analytics_completed. Gas revision is the pinned DESNZ hash. EPC data use the 2026 snapshot. Multiple runs of one revision are expected and must never be summed together.
+
+| View | Key within run | Rows |
+|---|---|---:|
+| regional_trends | year, sector, region | 264 |
+| model_metrics | sector, fold, method | 24 |
+| model_predictions | sector, year, code | 2082 |
+| change_review | sector, year, code | 1388 |
+| threshold_sensitivity | sector, year, quantile | 12 |
+| epc_districts | code | 318 |
+| epc_estimates | regional, weighted | 4 |
+
+Model metrics include carry, OLS and forest. Choose either pooled or individual development folds. Predictions contain actual, carry and forest in kWh per meter. Use flagged=true to review unusual changes. See model_card.md and epc_analysis.md for interpretation. The first job reads only the pinned 7,700-row Silver panel into the driver. Revisit that design before increasing geographic granularity.

@@ -28,8 +28,7 @@ def parse_rows(rows):
     return result
 
 
-def load(path=FILE):
-    raw = path.read_bytes()
+def decode(raw):
     if hashlib.sha256(raw).hexdigest() != SHA:
         raise ValueError("Unexpected EPC revision")
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
@@ -39,6 +38,12 @@ def load(path=FILE):
     result = parse_rows(rows)
     if len(result) != 318:
         raise ValueError("Incomplete EPC coverage")
+    return result
+
+
+def load(path=FILE):
+    raw = path.read_bytes()
+    result = decode(raw)
     if not FILE.exists():
         FILE.parent.mkdir(exist_ok=True, parents=True)
         with FILE.open("xb") as stream:

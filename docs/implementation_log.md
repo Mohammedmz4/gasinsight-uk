@@ -77,3 +77,7 @@ Inspected MHCLG ODS metadata and notes. Ran gasinsight.ingestion.epc twice and g
 ## Forest and change review
 
 Ran PYTHONPATH=src ~/miniconda3/envs/ai/bin/python -m gasinsight.review twice using installed scikit-learn 1.7.1. Identical metrics hashes. Added optional ml dependency, review module, tests and model card. 38 unittest tests passed with the project environment. Six review flags across 1,388 eligible changes. No remote deployment or MLflow registration. Next investigate the flagged changes and prepare dashboard views.
+
+## Development analytics integration prepared
+
+Added analytics.py, analytics_dev notebook and bundle job, scripts/analytics_dev.sh, tests and documentation. Separated EPC decoding and review computation from local filesystem writes. Ran the shared builder on local Silver with scikit-learn 1.7.1. All seven output counts and keys passed. Compared prior CSVs, with 24 model metric rows matching to 1e-10 relative tolerance and EPC coefficient/interval differences below 1e-12 absolute. All 40 unittest tests passed. YAML parsed and bash syntax passed. MLflow calls tested with a mock only. Desktop keyring blocked strict validation. No push, deployment or live tracking run yet.
