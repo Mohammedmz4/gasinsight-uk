@@ -37,3 +37,13 @@ Record actual download time separately for manual files. Local imports allow par
 ## Workspace handoff
 
 Free Edition is provisional. After approval confirm workspace, Python compatibility and Volume permissions. Stage the verified CSV and matching manifest together under /Volumes/<catalog>/<schema>/<volume>/desnz/<sha256>/ using workspace upload if outbound access is restricted. Recheck checksum and row count before Bronze. No remote resources configured.
+
+## Local Bronze, Silver and Gold
+
+Use the run_id printed by the ingestion command above. Replace RUN_ID with that value.
+
+```bash
+python -m gasinsight.lake data/landing/RUN_ID.json
+```
+
+Use a manifest generated after encoding detection was added. For an older manifest, rerun ingestion first. The ignored data/lake.sqlite stores each source hash once. Use --database data/rebuild.sqlite to test changed transformation logic on a fresh database. See [table contracts](data_dictionary.md). The local runner accepts partial fixture releases, so select the verified hash from the [source register](source_register.md) for analysis.
