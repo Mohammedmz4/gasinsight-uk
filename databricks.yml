@@ -32,3 +32,10 @@ targets:
             - task_key: load_delta
               notebook_task:
                 notebook_path: ./notebooks/annual_batch.py
+        geography_2025:
+          name: gasinsight-geography-2025
+          max_concurrent_runs: 1
+          tasks:
+            - task_key: join_geography
+              notebook_task:
+                notebook_path: ./notebooks/geography_2025.py

@@ -47,3 +47,7 @@ Added ingestion/ons.py and tests/test_ons.py. Verified 350 DESNZ codes shared by
 ## Verified ONS lookup and local features
 
 Verified owner download hash and regenerated panel from pinned sources using python -m gasinsight.features. 7,700 rows, 7,632 defined targets and 5,550 complete three-year histories with outcomes. No holdout evaluation. Added boundary fetch and checks. DNS blocked the live geometry request. python -m unittest discover -s tests passed 21/21. No remote deployment. Next verify the map extract and check release timing before forecast evaluation.
+
+## 2025 boundary verification
+
+Verified the owner-supplied GeoJSON digest and ran gasinsight.geography locally. All 228 polygons and 122 multipolygons passed code, label, coordinate bounds and closed ring checks. No full topology check. Both sectors reconciled to SQLite Gold for meters and GWh, with three null ratios each. Added an isolated development job, notebook, staging script and tests. All 24 unittest cases passed, bundle YAML parsed and bash syntax passed. Cloud validation and remote execution pending approval.
