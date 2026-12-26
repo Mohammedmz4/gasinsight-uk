@@ -19,3 +19,7 @@ Added src/gasinsight/lake.py, tests/test_lake.py, README instructions and docs/d
 ## GitHub and Databricks setup
 
 Owner selected private GitHub visibility and supplied the Free Edition workspace URL. gh repo create failed on DNS. No origin, push, workspace login or deployment. Added scripts/connect.sh, GitHub Actions Python CI, databricks.yml and a read-only catalog inspection notebook. bash -n passed, GitHub creation path exercised with shell mocks, both YAML documents parsed and 13 local tests passed. CLI missing, so bundle schema validation, remote permissions and CI remain unverified. Next authenticate on a networked machine and verify private origin before any approved push.
+
+## Private origin and OAuth confirmed
+
+Owner terminal verified private Mohammedmz4/gasinsight-uk, saved gasinsight-dev with CLI 1.33.0 and validated dev with one unmatched .env* exclusion. Replaced broad sync with sync.paths limited to notebooks (only workspace_check.py locally). CLI schema supports paths. PYTHONPATH=src .venv/bin/python -m unittest discover -s tests passed 13/13. Agent shell cannot access the desktop OAuth keyring. Repeat strict validation and bundle sync dry run in the authenticated desktop terminal. No push or deployment performed.
