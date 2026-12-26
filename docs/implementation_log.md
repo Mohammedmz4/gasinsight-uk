@@ -39,3 +39,7 @@ Commit 07dbef3 passed [GitHub Actions #2](https://github.com/Mohammedmz4/gasinsi
 ## 26 December 2026 — same-release rerun verified
 
 Owner ran `databricks bundle run -t dev -p gasinsight-dev annual_batch`. [Second run](https://dbc-d770efb7-5e68.cloud.databricks.com/jobs/696847984818657/runs/947148210759017) succeeded in 33 seconds. Owner SQL results showed two manifest IDs (87fbc3b7c8f34569b4aa69631fffc375 and 2a897207ebc2420d83cddf77ca30fe62), both with 7,773 source rows and SHA-256 f18d355ac9b5d9e991a0cadd588fd28130cb6fab3a2faf9b387bb2e59d1e21fd. Counts after rerun matched first-load gates across Bronze (7,773), Silver (15,546) and Gold (42). This verifies stable counts for this release and separate successful run history. Independent remote measure reconciliation and ONS boundary checks remain open. Saved revision-aware queries in sql/verify_rerun.sql.
+
+## December 2025 geography audit preparation
+
+Added ingestion/ons.py and tests/test_ons.py. Verified 350 DESNZ codes shared by all 11 years from 2015 through 2025. All 18 unittest tests passed. The ONS service metadata confirms the two fields. The local query failed DNS, so actual ONS match counts are pending. Run the README geography command on a networked terminal before mapping.

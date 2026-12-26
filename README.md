@@ -61,3 +61,7 @@ After approval to write to workspace, run `bash scripts/run_dev.sh` from the Lin
 The script validates and deploys the bundle, creates workspace.gasinsight_dev_{ops,bronze,silver,gold} and the ops landing Volume if absent, uploads the verified CSV without overwrite and runs annual_batch. It leaves workspace.default untouched. The CSV is small enough for driver parsing. Spark writes Delta tables and computes annual Gold values. Successful reruns append one ops.ingestion_manifest entry per run and insert missing data keys only. Tables commit separately. Check the successful run and manifest before using results. Changes to transformation logic on a previously loaded revision require a separate migration. No schedule is enabled.
 
 To repeat just the batch use `databricks bundle run -t dev -p gasinsight-dev annual_batch`. Verify 7,773 bronze.gas_raw, 15,546 silver.gas_area_year and 42 gold.gas_year_sector records for the pinned hash after both runs. These layer names refer to the development schemas above.
+
+## Check ONS geography
+
+Run `PYTHONPATH=src .venv/bin/python -m gasinsight.ingestion.ons` with network access and the pinned gas snapshot. Review data/ons under the printed hash and timestamp. The script withholds the joined 2025 lookup on unmatched codes. Repeated code sets do not prove historical boundary equivalence. No polygons or workspace writes are involved.

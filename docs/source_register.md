@@ -13,3 +13,7 @@ Preview accessed 26 December 2026. Local 2005 extract inspected 2026-12-26T18:28
 ## Original manual download
 
 Owner supplied gas_LA_stacked_2005-2025.csv from the release above. Exact retrieval time unknown. First inspected successfully 2026-12-26T18:36:58Z, 1,165,791 bytes, Windows-1252 compatible. SHA-256 f18d355ac9b5d9e991a0cadd588fd28130cb6fab3a2faf9b387bb2e59d1e21fd. Local manifest 4ff7bd322b1044039b12419aa0eb4f25.json under data/landing.
+
+## December 2025 GB district code audit
+
+[ONS LAD December 2025 UK full clipped layer 0](https://services1.arcgis.com/ESMARspQHYMw9BZ9/ArcGIS/rest/services/Local_Authority_Districts_DEC_2025_Boundaries_UK_BFC/FeatureServer/layers). Query LAD25CD and LAD25NM for England, Scotland and Wales only, without geometry. Source: Office for National Statistics licensed under the Open Government Licence v.3.0. Contains OS data © Crown copyright and database right 2025. [Licence guidance](https://www.ons.gov.uk/methodology/geography/licences/). Snapshot vintage December 2025. Retrieval timestamp, hash and missing codes recorded on successful download in data/ons. Check release metadata before substituting another vintage.
