@@ -27,3 +27,7 @@ Owner terminal verified private Mohammedmz4/gasinsight-uk, saved gasinsight-dev 
 ## 26 December 2026 — first successful remote checks
 
 Commit 4369e7a pushed to private main. GitHub Actions [Python checks #1](https://github.com/Mohammedmz4/gasinsight-uk/actions/runs/51992335705) completed successfully for this push, verified through GitHub. Owner terminal confirmed strict dev validation, one notebook in the sync preview and deployment version 1 creating workspace_check. [Run 113274473935196](https://dbc-d770efb7-5e68.cloud.databricks.com/jobs/882208783762446/runs/113274473935196) succeeded. Deployment was manual. The CLI summary omitted the SQL results and the agent shell cannot access the desktop keyring. Inspect task output before selecting a catalog. Write privileges, Volume staging and Delta processing remain unverified.
+
+## Workspace inspection and Delta implementation
+
+Owner supplied notebook output confirming workspace.default and seven visible catalogs. Selected workspace with isolated gasinsight_dev_ schemas. Added setup_dev and annual_batch notebooks/jobs, src/gasinsight/delta.py, scripts/run_dev.sh, tests/test_delta.py and README instructions. Pinned CSV passed local parser and classification with 15,546 valid sector records and zero rejects. All 15 unittest tests passed. Verified YAML job notebook paths, compileall and bash -n. CLI strict validation blocked by desktop keyring. Spark unavailable locally. New jobs, managed Volume, Delta MERGE and repeatability on serverless remain unverified. No new remote writes.

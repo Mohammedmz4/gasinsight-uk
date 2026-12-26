@@ -53,3 +53,11 @@ Use a manifest generated after encoding detection was added. For an older manife
 Run `bash scripts/connect.sh github` to create or verify a private gasinsight-uk repository under your signed-in personal GitHub account and configure origin. Check the selected account first with gh auth status. No push is included. After an approved push to main, GitHub Actions runs Ruff, Pytest and a wheel build. Check your included Actions allowance before enabling runs.
 
 Install the [Databricks CLI](https://docs.databricks.com/aws/en/dev-tools/cli/install) and run `bash scripts/connect.sh databricks` to sign in via browser, save the local gasinsight-dev profile and validate the dev bundle. Use a dedicated profile name. Keep authentication files outside Git. Validation does not deploy or run the job. The bundle currently defines only a catalog inspection notebook. Confirm serverless jobs, a writable catalog and Volume access before adapting the local pipeline to Delta.
+
+## Development Delta job
+
+After approval to write to workspace, run `bash scripts/run_dev.sh` from the Linux project terminal with the authenticated gasinsight-dev profile. Requires the pinned local CSV, serverless jobs, schema creation on workspace, and managed Volume and table permissions. Stop on permission errors and review grants. No grants are changed by the script.
+
+The script validates and deploys the bundle, creates workspace.gasinsight_dev_{ops,bronze,silver,gold} and the ops landing Volume if absent, uploads the verified CSV without overwrite and runs annual_batch. It leaves workspace.default untouched. The CSV is small enough for driver parsing. Spark writes Delta tables and computes annual Gold values. Successful reruns append one ops.ingestion_manifest entry per run and insert missing data keys only. Tables commit separately. Check the successful run and manifest before using results. Changes to transformation logic on a previously loaded revision require a separate migration. No schedule is enabled.
+
+To repeat just the batch use `databricks bundle run -t dev -p gasinsight-dev annual_batch`. Verify 7,773 bronze.gas_raw, 15,546 silver.gas_area_year and 42 gold.gas_year_sector records for the pinned hash after both runs. These layer names refer to the development schemas above.
