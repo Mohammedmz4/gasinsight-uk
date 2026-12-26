@@ -23,3 +23,7 @@ Owner selected private GitHub visibility and supplied the Free Edition workspace
 ## Private origin and OAuth confirmed
 
 Owner terminal verified private Mohammedmz4/gasinsight-uk, saved gasinsight-dev with CLI 1.33.0 and validated dev with one unmatched .env* exclusion. Replaced broad sync with sync.paths limited to notebooks (only workspace_check.py locally). CLI schema supports paths. PYTHONPATH=src .venv/bin/python -m unittest discover -s tests passed 13/13. Agent shell cannot access the desktop OAuth keyring. Repeat strict validation and bundle sync dry run in the authenticated desktop terminal. No push or deployment performed.
+
+## 26 December 2026 — first successful remote checks
+
+Commit 4369e7a pushed to private main. GitHub Actions [Python checks #1](https://github.com/Mohammedmz4/gasinsight-uk/actions/runs/51992335705) completed successfully for this push, verified through GitHub. Owner terminal confirmed strict dev validation, one notebook in the sync preview and deployment version 1 creating workspace_check. [Run 113274473935196](https://dbc-d770efb7-5e68.cloud.databricks.com/jobs/882208783762446/runs/113274473935196) succeeded. Deployment was manual. The CLI summary omitted the SQL results and the agent shell cannot access the desktop keyring. Inspect task output before selecting a catalog. Write privileges, Volume staging and Delta processing remain unverified.
