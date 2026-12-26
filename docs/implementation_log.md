@@ -43,3 +43,7 @@ Owner ran `databricks bundle run -t dev -p gasinsight-dev annual_batch`. [Second
 ## December 2025 geography audit preparation
 
 Added ingestion/ons.py and tests/test_ons.py. Verified 350 DESNZ codes shared by all 11 years from 2015 through 2025. All 18 unittest tests passed. The ONS service metadata confirms the two fields. The local query failed DNS, so actual ONS match counts are pending. Run the README geography command on a networked terminal before mapping.
+
+## Verified ONS lookup and local features
+
+Verified owner download hash and regenerated panel from pinned sources using python -m gasinsight.features. 7,700 rows, 7,632 defined targets and 5,550 complete three-year histories with outcomes. No holdout evaluation. Added boundary fetch and checks. DNS blocked the live geometry request. python -m unittest discover -s tests passed 21/21. No remote deployment. Next verify the map extract and check release timing before forecast evaluation.

@@ -65,3 +65,7 @@ To repeat just the batch use `databricks bundle run -t dev -p gasinsight-dev ann
 ## Check ONS geography
 
 Run `PYTHONPATH=src .venv/bin/python -m gasinsight.ingestion.ons` with network access and the pinned gas snapshot. Review data/ons under the printed hash and timestamp. The script withholds the joined 2025 lookup on unmatched codes. Repeated code sets do not prove historical boundary equivalence. No polygons or workspace writes are involved.
+
+## Local panel and map inputs
+
+With the pinned gas and ONS snapshots present, run `PYTHONPATH=src .venv/bin/python -m gasinsight.features` to generate the ignored data/panel-*.csv. Run `PYTHONPATH=src .venv/bin/python -m gasinsight.ingestion.boundaries` online for simplified WGS84 GeoJSON. The downloader checks code coverage and polygon presence, without topology validation. Use only for 2025 display. Keep ONS attribution from the source register on the map.
