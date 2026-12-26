@@ -1,0 +1,1500 @@
+{
+  "datasets": [
+    {
+      "name": "annual",
+      "displayName": "Annual",
+      "catalog": "workspace",
+      "schema": "gasinsight_dev_gold",
+      "queryLines": [
+        "WITH totals AS (SELECT year, sector, SUM(gwh) AS gas, SUM(meters) AS meters\n        FROM workspace.gasinsight_dev_gold.regional_trends GROUP BY year, sector)\n        SELECT CAST(year AS STRING) AS gas_year, sector, ROUND(gas/1000,2) AS twh,\n        meters, ROUND(gas*1000000/meters,0) AS kwh_per_meter,\n        ROUND(100*(gas/LAG(gas) OVER(PARTITION BY sector ORDER BY year)-1),2) AS yoy_pct\n        FROM totals ORDER BY year, sector"
+      ]
+    },
+    {
+      "name": "headline",
+      "displayName": "Headline",
+      "catalog": "workspace",
+      "schema": "gasinsight_dev_gold",
+      "queryLines": [
+        "SELECT ROUND(SUM(gwh)/1000,2) AS twh, SUM(meters) AS meters,\n        ROUND(SUM(gwh)*1000000/SUM(meters),0) AS kwh_per_meter\n        FROM workspace.gasinsight_dev_gold.regional_trends WHERE year=2025 AND sector='domestic'"
+      ]
+    },
+    {
+      "name": "regions",
+      "displayName": "Regions",
+      "catalog": "workspace",
+      "schema": "gasinsight_dev_gold",
+      "queryLines": [
+        "SELECT region, sector,\n        ROUND(100*(MAX(CASE WHEN year=2025 THEN kwh_per_meter END) /\n        MAX(CASE WHEN year=2015 THEN kwh_per_meter END)-1),2) AS change_pct\n        FROM workspace.gasinsight_dev_gold.regional_trends WHERE year IN (2015,2025)\n        GROUP BY region,sector ORDER BY region"
+      ]
+    },
+    {
+      "name": "places",
+      "displayName": "Places",
+      "catalog": "workspace",
+      "schema": "gasinsight_dev_gold",
+      "queryLines": [
+        "WITH points(code,lon,lat) AS (VALUES ('E06000001',-1.267519,54.648210),('E06000002',-1.222861,54.523528),('E06000003',-0.982375,54.557721),('E06000004',-1.299900,54.611271),('E06000005',-1.560994,54.566801),('E06000006',-2.678512,53.323474),('E06000007',-2.559427,53.391717),('E06000008',-2.446434,53.657843),('E06000009',-3.022080,53.798770),('E06000010',-0.300827,53.778043),('E06000011',-0.554356,53.949575),('E06000012',-0.099388,53.523864),('E06000013',-0.462088,53.633913),('E06000014',-1.075323,53.977137),('E06000015',-1.472226,52.914555),('E06000016',-1.130640,52.636095),('E06000017',-0.612129,52.700982),('E06000018',-1.169565,52.953830),('E06000019',-2.730490,52.075162),('E06000020',-2.493851,52.748207),('E06000021',-2.150953,52.991963),('E06000022',-2.490470,51.325066),('E06000023',-2.601904,51.488944),('E06000024',-2.798541,51.383373),('E06000025',-2.468621,51.546580),('E06000026',-4.122929,50.398978),('E06000027',-3.538408,50.464096),('E06000030',-1.720653,51.521864),('E06000031',-0.251273,52.601234),('E06000032',-0.441655,51.900285),('E06000033',0.709049,51.542014),('E06000034',0.380103,51.516764),('E06000035',0.596797,51.450567),('E06000036',-0.716181,51.434537),('E06000037',-1.284303,51.417035),('E06000038',-0.995996,51.456623),('E06000039',-0.590913,51.507872),('E06000040',-0.676675,51.480245),('E06000041',-0.901561,51.391384),('E06000042',-0.739608,52.125382),('E06000043',-0.129981,50.839899),('E06000044',-1.067603,50.788739),('E06000045',-1.410008,50.937015),('E06000046',-1.332818,50.671115),('E06000047',-1.797106,54.743501),('E06000049',-2.462720,53.112272),('E06000050',-2.723744,53.254260),('E06000051',-2.735505,52.479250),('E06000052',-4.625558,50.444940),('E06000053',-6.305330,49.913714),('E06000054',-1.900463,51.371264),('E06000055',-0.462638,52.205521),('E06000056',-0.436547,52.046244),('E06000057',-2.098241,55.153390),('E06000058',-1.847985,50.746145),('E06000059',-2.370297,50.832534),('E06000060',-0.877007,51.895264),('E06000061',-0.634439,52.445826),('E06000062',-0.996656,52.227415),('E06000063',-2.936403,54.876086),('E06000064',-2.647867,54.460630),('E06000065',-1.380858,54.207581),('E06000066',-2.879136,51.011290),('E07000008',0.121347,52.212493),('E07000009',0.234460,52.357246),('E07000010',0.003963,52.552481),('E07000011',-0.223352,52.370885),('E07000012',0.094784,52.157844),('E07000032',-1.461602,52.989757),('E07000033',-1.282752,53.182446),('E07000034',-1.387047,53.266551),('E07000035',-1.656165,53.130300),('E07000036',-1.380965,52.970790),('E07000037',-1.852895,53.367575),('E07000038',-1.434386,53.192846),('E07000039',-1.600659,52.869519),('E07000040',-3.252868,50.776571),('E07000041',-3.514124,50.723686),('E07000042',-3.599718,50.868525),('E07000043',-3.893199,51.038251),('E07000044',-3.827310,50.350999),('E07000045',-3.662869,50.593631),('E07000046',-4.251806,50.960422),('E07000047',-4.063773,50.654410),('E07000061',0.284074,50.798301),('E07000062',0.586595,50.868540),('E07000063',-0.030418,50.925429),('E07000064',0.552087,50.984913),('E07000065',0.179708,51.070616),('E07000066',0.469203,51.613304),('E07000067',0.593079,51.960757),('E07000068',0.291670,51.650199),('E07000069',0.587579,51.561600),('E07000070',0.475465,51.722079),('E07000071',0.887106,51.951655),('E07000072',0.165303,51.726893),('E07000073',0.113018,51.781557),('E07000074',0.782333,51.660292),('E07000075',0.683147,51.600380),('E07000076',1.104457,51.924067),('E07000077',0.248514,51.990998),('E07000078',-2.076452,51.893593),('E07000079',-1.901657,51.811631),('E07000080',-2.488902,51.842522),('E07000081',-2.231763,51.856105),('E07000082',-2.264779,51.736164),('E07000083',-2.055342,51.978271),('E07000084',-1.220934,51.258725),('E07000085',-0.938980,51.083075),('E07000086',-1.331974,50.965495),('E07000087',-1.225599,50.859490),('E07000088',-1.167013,50.806305),('E07000089',-0.875210,51.321142),('E07000090',-0.991725,50.858228),('E07000091',-1.567929,50.838824),('E07000092',-0.768632,51.252985),('E07000093',-1.505239,51.185195),('E07000094',-1.253267,51.025915),('E07000095',-0.063713,51.718279),('E07000096',-0.554751,51.802432),('E07000098',-0.267057,51.687984),('E07000099',-0.194752,51.972162),('E07000102',-0.454787,51.634902),('E07000103',-0.400107,51.677633),('E07000105',0.815107,51.129870),('E07000106',1.091747,51.342067),('E07000107',0.241512,51.421437),('E07000108',1.273400,51.170643),('E07000109',0.408153,51.438711),('E07000110',0.580912,51.236250),('E07000111',0.151964,51.274890),('E07000112',1.097202,51.094765),('E07000113',0.839758,51.310559),('E07000114',1.328740,51.361546),('E07000115',0.381404,51.297065),('E07000116',0.379027,51.127255),('E07000117',-2.221494,53.806036),('E07000118',-2.663485,53.633043),('E07000119',-2.926793,53.773031),('E07000120',-2.381732,53.753682),('E07000121',-2.658043,54.078825),('E07000122',-2.185351,53.842292),('E07000123',-2.716366,53.822180),('E07000124',-2.395654,53.957562),('E07000125',-2.274916,53.693545),('E07000126',-2.725673,53.734021),('E07000127',-2.862749,53.592623),('E07000128',-2.803876,53.910131),('E07000129',-1.210180,52.557387),('E07000130',-1.186004,52.760658),('E07000131',-1.088096,52.501962),('E07000132',-1.375869,52.661730),('E07000133',-0.857283,52.770336),('E07000134',-1.403950,52.730557),('E07000135',-1.099593,52.587165),('E07000136',-0.036680,52.989458),('E07000137',0.029167,53.199263),('E07000138',-0.559831,53.220440),('E07000139',-0.473588,53.095688),('E07000140',-0.051003,52.755513),('E07000141',-0.503148,52.876321),('E07000142',-0.476254,53.452395),('E07000143',0.831821,52.673127),('E07000144',1.256293,52.692915),('E07000145',1.645448,52.657750),('E07000146',0.556779,52.809756),('E07000147',1.106371,52.848892),('E07000148',1.271578,52.640105),('E07000149',1.379069,52.496758),('E07000170',-1.241122,53.110155),('E07000171',-0.976947,53.311395),('E07000172',-1.236296,52.922699),('E07000173',-1.155500,53.055288),('E07000174',-1.176311,53.152577),('E07000175',-0.944286,53.109015),('E07000176',-1.099134,52.866447),('E07000177',-1.226233,51.974765),('E07000178',-1.238998,51.764174),('E07000179',-1.102082,51.658783),('E07000180',-1.467448,51.671183),('E07000181',-1.478370,51.879469),('E07000192',-1.989347,52.698452),('E07000193',-1.775337,52.828696),('E07000194',-1.778233,52.682311),('E07000195',-2.353383,52.934455),('E07000196',-2.183367,52.695638),('E07000197',-2.183936,52.831176),('E07000198',-1.998113,53.110144),('E07000199',-1.684594,52.644601),('E07000200',1.020788,51.978056),('E07000202',1.159338,52.066751),('E07000203',1.047078,52.255979),('E07000207',-0.387543,51.375434),('E07000208',-0.262406,51.341768),('E07000209',-0.561308,51.262258),('E07000210',-0.301104,51.162528),('E07000211',-0.198436,51.286078),('E07000212',-0.528871,51.380916),('E07000213',-0.450217,51.419138),('E07000214',-0.649377,51.349986),('E07000215',-0.043878,51.250367),('E07000216',-0.623347,51.158275),('E07000217',-0.551258,51.318091),('E07000218',-1.615153,52.545628),('E07000219',-1.479802,52.513764),('E07000220',-1.317313,52.358338),('E07000221',-1.590036,52.213256),('E07000222',-1.592354,52.323491),('E07000223',-0.302502,50.828124),('E07000224',-0.639710,50.804184),('E07000225',-0.684229,51.024722),('E07000226',-0.186998,51.110569),('E07000227',-0.378083,50.985172),('E07000228',-0.129607,51.022499),('E07000229',-0.387954,50.818137),('E07000234',-1.995109,52.372121),('E07000235',-2.459597,52.293136),('E07000236',-1.945849,52.285182),('E07000237',-2.215988,52.187811),('E07000238',-1.972904,52.112631),('E07000239',-2.268949,52.367526),('E07000240',-0.335728,51.809105),('E07000241',-0.179514,51.729315),('E07000242',0.013656,51.865780),('E07000243',-0.195042,51.904786),('E07000244',1.380515,52.125454),('E07000245',0.683705,52.360247),('E08000001',-2.501887,53.592231),('E08000002',-2.299448,53.550782),('E08000003',-2.205921,53.467926),('E08000004',-2.049264,53.532705),('E08000005',-2.145910,53.626979),('E08000006',-2.341196,53.486967),('E08000007',-2.121451,53.399058),('E08000008',-2.075248,53.485269),('E08000009',-2.390746,53.395842),('E08000010',-2.572073,53.517004),('E08000011',-2.869697,53.474434),('E08000012',-2.910581,53.391753),('E08000013',-2.702709,53.458410),('E08000014',-2.975491,53.503355),('E08000015',-3.103063,53.377973),('E08000017',-1.098212,53.549444),('E08000018',-1.250668,53.408490),('E08000021',-1.664069,54.989870),('E08000022',-1.540398,55.046073),('E08000023',-1.444990,54.964686),('E08000024',-1.429683,54.866601),('E08000025',-1.847373,52.523366),('E08000026',-1.518759,52.426959),('E08000027',-2.093965,52.450807),('E08000028',-2.002747,52.535231),('E08000029',-1.734587,52.379000),('E08000030',-1.971168,52.583394),('E08000031',-2.131484,52.579179),('E08000032',-1.873960,53.843725),('E08000033',-1.950012,53.707343),('E08000034',-1.797445,53.611669),('E08000035',-1.559263,53.884163),('E08000036',-1.425061,53.627358),('E08000037',-1.673416,54.944376),('E08000038',-1.550770,53.525645),('E08000039',-1.581056,53.428564),('E09000001',-0.092865,51.512609),('E09000002',0.123484,51.539352),('E09000003',-0.219884,51.634239),('E09000004',0.147284,51.467312),('E09000005',-0.275741,51.559459),('E09000006',0.041462,51.405577),('E09000007',-0.169049,51.550218),('E09000008',-0.060188,51.346487),('E09000009',-0.328562,51.503451),('E09000010',-0.097889,51.664933),('E09000011',0.049740,51.478544),('E09000012',-0.055479,51.556055),('E09000013',-0.201008,51.473328),('E09000014',-0.105901,51.596667),('E09000015',-0.335915,51.602276),('E09000016',0.256648,51.541834),('E09000017',-0.435451,51.520179),('E09000018',-0.352847,51.487434),('E09000019',-0.104440,51.550354),('E09000020',-0.182656,51.497172),('E09000021',-0.277984,51.388728),('E09000022',-0.120431,51.465811),('E09000023',-0.025224,51.428448),('E09000024',-0.186557,51.399330),('E09000025',0.043734,51.518879),('E09000026',0.082339,51.602245),('E09000027',-0.288428,51.440235),('E09000028',-0.071157,51.497591),('E09000029',-0.183909,51.370907),('E09000030',-0.036244,51.515355),('E09000031',-0.022544,51.580038),('E09000032',-0.203466,51.455494),('E09000033',-0.153248,51.512315),('S12000005',-3.721135,56.173805),('S12000006',-3.765678,55.100579),('S12000008',-4.243509,55.450700),('S12000010',-2.725428,55.941525),('S12000011',-4.416120,55.767890),('S12000013',-6.698815,58.072523),('S12000014',-3.801349,55.987890),('S12000017',-4.586024,57.176916),('S12000018',-4.755694,55.892854),('S12000019',-3.119437,55.821185),('S12000020',-3.224323,57.560987),('S12000021',-4.719674,55.727840),('S12000023',-3.176327,59.074586),('S12000026',-2.855909,55.474809),('S12000027',-1.249320,60.294054),('S12000028',-4.694741,55.186682),('S12000029',-3.812143,55.705888),('S12000030',-4.262818,56.178414),('S12000033',-2.181287,57.195548),('S12000034',-2.934991,57.045249),('S12000035',-5.120291,56.284345),('S12000036',-3.263082,55.944540),('S12000038',-4.571215,55.834279),('S12000039',-4.520677,55.974739),('S12000040',-3.614519,55.886425),('S12000041',-2.897536,56.725695),('S12000042',-2.966922,56.474184),('S12000045',-4.227645,55.938021),('S12000047',-2.993126,56.257427),('S12000048',-3.886478,56.642541),('S12000049',-4.218354,55.876265),('S12000050',-3.996132,55.901574),('W06000001',-4.332035,53.278230),('W06000002',-3.808298,52.850590),('W06000003',-3.728323,53.047683),('W06000004',-3.363519,53.107805),('W06000005',-3.098093,53.178770),('W06000006',-2.924327,52.983733),('W06000008',-4.324503,52.127196),('W06000009',-4.846253,51.954858),('W06000010',-4.218157,51.898540),('W06000011',-4.134450,51.611213),('W06000012',-3.736957,51.739495),('W06000013',-3.620693,51.524903),('W06000014',-3.415582,51.456589),('W06000015',-3.205300,51.517479),('W06000016',-3.457271,51.664545),('W06000018',-3.186598,51.608958),('W06000019',-3.187728,51.762398),('W06000020',-3.043143,51.689602),('W06000021',-2.900790,51.822239),('W06000022',-2.920459,51.590910),('W06000023',-3.465337,52.614470),('W06000024',-3.353217,51.728027))\n        SELECT d.district,d.sector,CAST(p.lat AS DOUBLE) AS latitude,\n        CAST(p.lon AS DOUBLE) AS longitude,d.meters,ROUND(d.gwh,2) AS gwh,\n        ROUND(d.kwh_per_meter,0) AS kwh_per_meter,\n        CASE WHEN d.meters=0 THEN 'No meters' ELSE 'Reported' END AS coverage\n        FROM workspace.gasinsight_dev_gold.district_sector_2025 d JOIN points p ON d.code=p.code\n        WHERE d.revision='f18d355ac9b5d9e991a0cadd588fd28130cb6fab3a2faf9b387bb2e59d1e21fd' AND d.geometry_revision='853c1be27b61ad83ef2ea7a479a15d8ae6c3e0baec98818833cebe0c74a8b237'"
+      ]
+    },
+    {
+      "name": "ratings",
+      "displayName": "Ratings",
+      "catalog": "workspace",
+      "schema": "gasinsight_dev_gold",
+      "queryLines": [
+        "SELECT e.score, ROUND(e.kwh,1) AS kwh_per_meter,e.region,\n        d.district,e.meters FROM workspace.gasinsight_dev_gold.epc_districts e JOIN workspace.gasinsight_dev_gold.district_sector_2025 d\n        ON e.code=d.code AND e.gas_revision=d.revision WHERE d.sector='domestic'\n        AND d.geometry_revision='853c1be27b61ad83ef2ea7a479a15d8ae6c3e0baec98818833cebe0c74a8b237' AND e.kwh IS NOT NULL"
+      ]
+    },
+    {
+      "name": "estimates",
+      "displayName": "Estimates",
+      "catalog": "workspace",
+      "schema": "gasinsight_dev_gold",
+      "queryLines": [
+        "SELECT regional,weighted,n,ROUND(slope,1) AS slope,\n        ROUND(low,1) AS lower_95,ROUND(high,1) AS upper_95 FROM workspace.gasinsight_dev_gold.epc_estimates"
+      ]
+    },
+    {
+      "name": "models",
+      "displayName": "Models",
+      "catalog": "workspace",
+      "schema": "gasinsight_dev_gold",
+      "queryLines": [
+        "SELECT sector,fold,method,n,ROUND(mae,1) AS mae,ROUND(rmse,1) AS rmse,\n        ROUND(weighted_mae,1) AS weighted_mae,ROUND(weighted_rmse,1) AS weighted_rmse\n        FROM workspace.gasinsight_dev_gold.model_metrics"
+      ]
+    },
+    {
+      "name": "alerts",
+      "displayName": "Alerts",
+      "catalog": "workspace",
+      "schema": "gasinsight_dev_gold",
+      "queryLines": [
+        "SELECT year,sector,area,ROUND(change_pct,2) AS change_pct,\n        ROUND(median_pct,2) AS sector_median_pct,prior_meters,meters\n        FROM workspace.gasinsight_dev_gold.change_review WHERE flagged ORDER BY year DESC,sector,area"
+      ]
+    },
+    {
+      "name": "loads",
+      "displayName": "Loads",
+      "catalog": "workspace",
+      "schema": "gasinsight_dev_gold",
+      "queryLines": [
+        "SELECT completed_at,source_rows,run_id,revision\n        FROM workspace.gasinsight_dev_ops.ingestion_manifest ORDER BY completed_at DESC LIMIT 10"
+      ]
+    },
+    {
+      "name": "runs",
+      "displayName": "Runs",
+      "catalog": "workspace",
+      "schema": "gasinsight_dev_gold",
+      "queryLines": [
+        "SELECT completed_at,batch_revision FROM workspace.gasinsight_dev_ops.analytics_completed\n        ORDER BY completed_at DESC LIMIT 5"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "overview",
+      "displayName": "01  Demand overview",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "w1_0",
+            "spec": {
+              "widgetType": "counter",
+              "version": 2,
+              "frame": {
+                "title": "Domestic TWh \u00b7 2025",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "twh",
+                  "displayName": "Twh"
+                }
+              }
+            },
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "headline",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "twh",
+                      "expression": "`twh`"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "w1_1",
+            "spec": {
+              "widgetType": "counter",
+              "version": 2,
+              "frame": {
+                "title": "Domestic meters \u00b7 2025",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "meters",
+                  "displayName": "Meters"
+                }
+              }
+            },
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "headline",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "meters",
+                      "expression": "`meters`"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "position": {
+            "x": 2,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "w1_2",
+            "spec": {
+              "widgetType": "counter",
+              "version": 2,
+              "frame": {
+                "title": "Domestic kWh per meter \u00b7 2025",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "kwh_per_meter",
+                  "displayName": "Kwh Per Meter"
+                }
+              }
+            },
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "headline",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "kwh_per_meter",
+                      "expression": "`kwh_per_meter`"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "w1_3",
+            "spec": {
+              "widgetType": "line",
+              "version": 3,
+              "frame": {
+                "title": "Weather-corrected gas use across Great Britain",
+                "showTitle": true,
+                "showDescription": true,
+                "description": "DESNZ gas years 2015\u20132025. Domestic volume fell 7.2% while meter counts grew 7.2%."
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "gas_year",
+                  "displayName": "Gas Year",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "twh",
+                  "displayName": "Twh",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "sector",
+                  "displayName": "Sector",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              }
+            },
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "annual",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "gas_year",
+                      "expression": "`gas_year`"
+                    },
+                    {
+                      "name": "twh",
+                      "expression": "`twh`"
+                    },
+                    {
+                      "name": "sector",
+                      "expression": "`sector`"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "w1_4",
+            "spec": {
+              "widgetType": "filter-single-select",
+              "version": 2,
+              "frame": {
+                "title": "Gas year \u00b7 trend and table",
+                "showTitle": true
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "gas_year",
+                    "displayName": "Gas Year",
+                    "queryName": "main_query"
+                  }
+                ]
+              }
+            },
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "annual",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "gas_year",
+                      "expression": "`gas_year`"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "w1_5",
+            "spec": {
+              "widgetType": "table",
+              "version": 2,
+              "frame": {
+                "title": "Annual totals and change in volume",
+                "showTitle": true
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "gas_year",
+                    "title": "Gas Year"
+                  },
+                  {
+                    "fieldName": "sector",
+                    "title": "Sector"
+                  },
+                  {
+                    "fieldName": "twh",
+                    "title": "Twh"
+                  },
+                  {
+                    "fieldName": "yoy_pct",
+                    "title": "Yoy Pct"
+                  },
+                  {
+                    "fieldName": "meters",
+                    "title": "Meters"
+                  },
+                  {
+                    "fieldName": "kwh_per_meter",
+                    "title": "Kwh Per Meter"
+                  }
+                ]
+              }
+            },
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "annual",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "gas_year",
+                      "expression": "`gas_year`"
+                    },
+                    {
+                      "name": "sector",
+                      "expression": "`sector`"
+                    },
+                    {
+                      "name": "twh",
+                      "expression": "`twh`"
+                    },
+                    {
+                      "name": "yoy_pct",
+                      "expression": "`yoy_pct`"
+                    },
+                    {
+                      "name": "meters",
+                      "expression": "`meters`"
+                    },
+                    {
+                      "name": "kwh_per_meter",
+                      "expression": "`kwh_per_meter`"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "w1_6",
+            "spec": {
+              "widgetType": "filter-single-select",
+              "version": 2,
+              "frame": {
+                "title": "Regional comparison \u00b7 sector",
+                "showTitle": true
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "sector",
+                    "displayName": "Sector",
+                    "queryName": "main_query"
+                  }
+                ]
+              },
+              "disallowAll": true,
+              "selection": {
+                "defaultSelection": {
+                  "values": {
+                    "dataType": "STRING",
+                    "values": [
+                      "domestic"
+                    ]
+                  }
+                }
+              }
+            },
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "regions",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "sector",
+                      "expression": "`sector`"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "position": {
+            "x": 0,
+            "y": 17,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "w1_7",
+            "spec": {
+              "widgetType": "bar",
+              "version": 3,
+              "frame": {
+                "title": "Regional change in kWh per meter \u00b7 2015 to 2025",
+                "showTitle": true,
+                "showDescription": true,
+                "description": "Domestic use per meter fell in all 12 regions. Select non_domestic to compare."
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "region",
+                  "displayName": "Region",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "change_pct",
+                  "displayName": "Change Pct",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              }
+            },
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "regions",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    },
+                    {
+                      "name": "change_pct",
+                      "expression": "`change_pct`"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "position": {
+            "x": 0,
+            "y": 19,
+            "width": 6,
+            "height": 7
+          }
+        }
+      ]
+    },
+    {
+      "name": "places",
+      "displayName": "02  Districts",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "w2_0",
+            "spec": {
+              "widgetType": "filter-single-select",
+              "version": 2,
+              "frame": {
+                "title": "Sector \u00b7 2025",
+                "showTitle": true
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "sector",
+                    "displayName": "Sector",
+                    "queryName": "main_query"
+                  }
+                ]
+              },
+              "disallowAll": true,
+              "selection": {
+                "defaultSelection": {
+                  "values": {
+                    "dataType": "STRING",
+                    "values": [
+                      "domestic"
+                    ]
+                  }
+                }
+              }
+            },
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "places",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "sector",
+                      "expression": "`sector`"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "w2_1",
+            "spec": {
+              "widgetType": "filter-single-select",
+              "version": 2,
+              "frame": {
+                "title": "District",
+                "showTitle": true
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "district",
+                    "displayName": "District",
+                    "queryName": "main_query"
+                  }
+                ]
+              }
+            },
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "places",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "district",
+                      "expression": "`district`"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "w2_2",
+            "spec": {
+              "widgetType": "symbol-map",
+              "version": 2,
+              "frame": {
+                "title": "Consumption per meter \u00b7 2025",
+                "showTitle": true,
+                "showDescription": true,
+                "description": "Larger marks indicate higher kWh per meter. One point per district. ONS OGL v3.0. Contains OS data \u00a9 Crown copyright and database right 2025."
+              },
+              "encodings": {
+                "coordinates": {
+                  "latitude": {
+                    "fieldName": "latitude",
+                    "displayName": "Latitude"
+                  },
+                  "longitude": {
+                    "fieldName": "longitude",
+                    "displayName": "Longitude"
+                  }
+                },
+                "size": {
+                  "fieldName": "kwh_per_meter",
+                  "displayName": "Kwh Per Meter",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "coverage",
+                  "displayName": "Coverage",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "district",
+                    "displayName": "District"
+                  },
+                  {
+                    "fieldName": "meters",
+                    "displayName": "Meters"
+                  },
+                  {
+                    "fieldName": "gwh",
+                    "displayName": "Gwh"
+                  }
+                ]
+              }
+            },
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "places",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "latitude",
+                      "expression": "`latitude`"
+                    },
+                    {
+                      "name": "longitude",
+                      "expression": "`longitude`"
+                    },
+                    {
+                      "name": "kwh_per_meter",
+                      "expression": "`kwh_per_meter`"
+                    },
+                    {
+                      "name": "coverage",
+                      "expression": "`coverage`"
+                    },
+                    {
+                      "name": "district",
+                      "expression": "`district`"
+                    },
+                    {
+                      "name": "meters",
+                      "expression": "`meters`"
+                    },
+                    {
+                      "name": "gwh",
+                      "expression": "`gwh`"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 6,
+            "height": 9
+          }
+        },
+        {
+          "widget": {
+            "name": "w2_3",
+            "spec": {
+              "widgetType": "table",
+              "version": 2,
+              "frame": {
+                "title": "District detail \u00b7 blank ratios indicate zero meters",
+                "showTitle": true
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "district",
+                    "title": "District"
+                  },
+                  {
+                    "fieldName": "sector",
+                    "title": "Sector"
+                  },
+                  {
+                    "fieldName": "meters",
+                    "title": "Meters"
+                  },
+                  {
+                    "fieldName": "gwh",
+                    "title": "Gwh"
+                  },
+                  {
+                    "fieldName": "kwh_per_meter",
+                    "title": "Kwh Per Meter"
+                  },
+                  {
+                    "fieldName": "coverage",
+                    "title": "Coverage"
+                  }
+                ]
+              }
+            },
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "places",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "district",
+                      "expression": "`district`"
+                    },
+                    {
+                      "name": "sector",
+                      "expression": "`sector`"
+                    },
+                    {
+                      "name": "meters",
+                      "expression": "`meters`"
+                    },
+                    {
+                      "name": "gwh",
+                      "expression": "`gwh`"
+                    },
+                    {
+                      "name": "kwh_per_meter",
+                      "expression": "`kwh_per_meter`"
+                    },
+                    {
+                      "name": "coverage",
+                      "expression": "`coverage`"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ]
+    },
+    {
+      "name": "epc",
+      "displayName": "03  Energy efficiency",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "w3_0",
+            "spec": {
+              "widgetType": "filter-single-select",
+              "version": 2,
+              "frame": {
+                "title": "Region \u00b7 scatter only",
+                "showTitle": true
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "region",
+                    "displayName": "Region",
+                    "queryName": "main_query"
+                  }
+                ]
+              }
+            },
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ratings",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "w3_1",
+            "spec": {
+              "widgetType": "scatter",
+              "version": 3,
+              "frame": {
+                "title": "Median EPC score and domestic gas use",
+                "showTitle": true,
+                "showDescription": true,
+                "description": "317 districts in England and Wales. MHCLG 2016\u201326 certificate sample and DESNZ 2025. An association cannot establish household savings."
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "score",
+                  "displayName": "Score",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "kwh_per_meter",
+                  "displayName": "Kwh Per Meter",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "region",
+                  "displayName": "Region",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "district",
+                    "displayName": "District"
+                  },
+                  {
+                    "fieldName": "meters",
+                    "displayName": "Meters"
+                  }
+                ]
+              }
+            },
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ratings",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "score",
+                      "expression": "`score`"
+                    },
+                    {
+                      "name": "kwh_per_meter",
+                      "expression": "`kwh_per_meter`"
+                    },
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    },
+                    {
+                      "name": "district",
+                      "expression": "`district`"
+                    },
+                    {
+                      "name": "meters",
+                      "expression": "`meters`"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "w3_2",
+            "spec": {
+              "widgetType": "table",
+              "version": 2,
+              "frame": {
+                "title": "Change in kWh per meter per EPC point \u00b7 all districts",
+                "showTitle": true,
+                "showDescription": true,
+                "description": "Regional adjusts for region. Weighted uses meter counts. Approximate HC1 intervals."
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "regional",
+                    "title": "Regional"
+                  },
+                  {
+                    "fieldName": "weighted",
+                    "title": "Weighted"
+                  },
+                  {
+                    "fieldName": "n",
+                    "title": "N"
+                  },
+                  {
+                    "fieldName": "slope",
+                    "title": "Slope"
+                  },
+                  {
+                    "fieldName": "lower_95",
+                    "title": "Lower 95"
+                  },
+                  {
+                    "fieldName": "upper_95",
+                    "title": "Upper 95"
+                  }
+                ]
+              }
+            },
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "estimates",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "regional",
+                      "expression": "`regional`"
+                    },
+                    {
+                      "name": "weighted",
+                      "expression": "`weighted`"
+                    },
+                    {
+                      "name": "n",
+                      "expression": "`n`"
+                    },
+                    {
+                      "name": "slope",
+                      "expression": "`slope`"
+                    },
+                    {
+                      "name": "lower_95",
+                      "expression": "`lower_95`"
+                    },
+                    {
+                      "name": "upper_95",
+                      "expression": "`upper_95`"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 6,
+            "height": 5
+          }
+        }
+      ]
+    },
+    {
+      "name": "models",
+      "displayName": "04  Forecast evaluation",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "w4_0",
+            "spec": {
+              "widgetType": "filter-single-select",
+              "version": 2,
+              "frame": {
+                "title": "Sector",
+                "showTitle": true
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "sector",
+                    "displayName": "Sector",
+                    "queryName": "main_query"
+                  }
+                ]
+              },
+              "disallowAll": true,
+              "selection": {
+                "defaultSelection": {
+                  "values": {
+                    "dataType": "STRING",
+                    "values": [
+                      "domestic"
+                    ]
+                  }
+                }
+              }
+            },
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "models",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "sector",
+                      "expression": "`sector`"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "w4_1",
+            "spec": {
+              "widgetType": "filter-single-select",
+              "version": 2,
+              "frame": {
+                "title": "Evaluation period",
+                "showTitle": true
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "fold",
+                    "displayName": "Fold",
+                    "queryName": "main_query"
+                  }
+                ]
+              },
+              "disallowAll": true,
+              "selection": {
+                "defaultSelection": {
+                  "values": {
+                    "dataType": "STRING",
+                    "values": [
+                      "pooled"
+                    ]
+                  }
+                }
+              }
+            },
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "models",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "fold",
+                      "expression": "`fold`"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "w4_2",
+            "spec": {
+              "widgetType": "bar",
+              "version": 3,
+              "frame": {
+                "title": "Mean absolute error \u00b7 lower is better",
+                "showTitle": true,
+                "showDescription": true,
+                "description": "kWh per meter. Carry-forward had the lowest pooled error in both sectors. 2021\u201323 development folds use a two-year lag and revised data."
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "method",
+                  "displayName": "Method",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "mae",
+                  "displayName": "Mae",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              }
+            },
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "models",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "method",
+                      "expression": "`method`"
+                    },
+                    {
+                      "name": "mae",
+                      "expression": "`mae`"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "w4_3",
+            "spec": {
+              "widgetType": "table",
+              "version": 2,
+              "frame": {
+                "title": "District errors and meter-weighted sensitivity",
+                "showTitle": true
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "method",
+                    "title": "Method"
+                  },
+                  {
+                    "fieldName": "n",
+                    "title": "N"
+                  },
+                  {
+                    "fieldName": "mae",
+                    "title": "Mae"
+                  },
+                  {
+                    "fieldName": "rmse",
+                    "title": "Rmse"
+                  },
+                  {
+                    "fieldName": "weighted_mae",
+                    "title": "Weighted Mae"
+                  },
+                  {
+                    "fieldName": "weighted_rmse",
+                    "title": "Weighted Rmse"
+                  }
+                ]
+              }
+            },
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "models",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "method",
+                      "expression": "`method`"
+                    },
+                    {
+                      "name": "n",
+                      "expression": "`n`"
+                    },
+                    {
+                      "name": "mae",
+                      "expression": "`mae`"
+                    },
+                    {
+                      "name": "rmse",
+                      "expression": "`rmse`"
+                    },
+                    {
+                      "name": "weighted_mae",
+                      "expression": "`weighted_mae`"
+                    },
+                    {
+                      "name": "weighted_rmse",
+                      "expression": "`weighted_rmse`"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 6,
+            "height": 5
+          }
+        }
+      ]
+    },
+    {
+      "name": "review",
+      "displayName": "05  Review and refresh",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "w5_0",
+            "spec": {
+              "widgetType": "table",
+              "version": 2,
+              "frame": {
+                "title": "Unusual changes in gas use per meter",
+                "showTitle": true,
+                "showDescription": true,
+                "description": "2024\u201325 changes beyond the 2021\u201323 sector threshold. Check meter counts and customer mix. These flags do not identify faults."
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "year",
+                    "title": "Year"
+                  },
+                  {
+                    "fieldName": "sector",
+                    "title": "Sector"
+                  },
+                  {
+                    "fieldName": "area",
+                    "title": "Area"
+                  },
+                  {
+                    "fieldName": "change_pct",
+                    "title": "Change Pct"
+                  },
+                  {
+                    "fieldName": "sector_median_pct",
+                    "title": "Sector Median Pct"
+                  },
+                  {
+                    "fieldName": "prior_meters",
+                    "title": "Prior Meters"
+                  },
+                  {
+                    "fieldName": "meters",
+                    "title": "Meters"
+                  }
+                ]
+              }
+            },
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "alerts",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "year",
+                      "expression": "`year`"
+                    },
+                    {
+                      "name": "sector",
+                      "expression": "`sector`"
+                    },
+                    {
+                      "name": "area",
+                      "expression": "`area`"
+                    },
+                    {
+                      "name": "change_pct",
+                      "expression": "`change_pct`"
+                    },
+                    {
+                      "name": "sector_median_pct",
+                      "expression": "`sector_median_pct`"
+                    },
+                    {
+                      "name": "prior_meters",
+                      "expression": "`prior_meters`"
+                    },
+                    {
+                      "name": "meters",
+                      "expression": "`meters`"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "w5_1",
+            "spec": {
+              "widgetType": "table",
+              "version": 2,
+              "frame": {
+                "title": "Completed analyses \u00b7 MLflow run IDs",
+                "showTitle": true
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "completed_at",
+                    "title": "Completed At"
+                  },
+                  {
+                    "fieldName": "batch_revision",
+                    "title": "Batch Revision"
+                  }
+                ]
+              }
+            },
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "runs",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "completed_at",
+                      "expression": "`completed_at`"
+                    },
+                    {
+                      "name": "batch_revision",
+                      "expression": "`batch_revision`"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 6,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "w5_2",
+            "spec": {
+              "widgetType": "table",
+              "version": 2,
+              "frame": {
+                "title": "Successful gas loads \u00b7 annual source",
+                "showTitle": true,
+                "showDescription": true,
+                "description": "For failed attempts, inspect Databricks Jobs. Only completed loads appear here."
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "completed_at",
+                    "title": "Completed At"
+                  },
+                  {
+                    "fieldName": "source_rows",
+                    "title": "Source Rows"
+                  },
+                  {
+                    "fieldName": "run_id",
+                    "title": "Run Id"
+                  },
+                  {
+                    "fieldName": "revision",
+                    "title": "Revision"
+                  }
+                ]
+              }
+            },
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "loads",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "completed_at",
+                      "expression": "`completed_at`"
+                    },
+                    {
+                      "name": "source_rows",
+                      "expression": "`source_rows`"
+                    },
+                    {
+                      "name": "run_id",
+                      "expression": "`run_id`"
+                    },
+                    {
+                      "name": "revision",
+                      "expression": "`revision`"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 6,
+            "height": 5
+          }
+        }
+      ]
+    }
+  ]
+}

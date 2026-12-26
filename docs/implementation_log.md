@@ -85,3 +85,7 @@ Added analytics.py, analytics_dev notebook and bundle job, scripts/analytics_dev
 ## Analytics deployment v4
 
 [GitHub Actions #5](https://github.com/Mohammedmz4/gasinsight-uk/actions/runs/51997907930) passed for d7e04df. Owner ran git push origin main and bash scripts/analytics_dev.sh. Strict validation and EPC upload succeeded. [Databricks run 556477196631750](https://dbc-d770efb7-5e68.cloud.databricks.com/jobs/1052296064631211/runs/556477196631750) succeeded in 94 seconds. The job completed MLflow tracking, seven Delta count checks, view creation and the completion insert. The transcript does not include the MLflow ID or a readback of the views. Added sql/verify_analytics.sql and checked its logic locally on synthetic matching, mixed and missing-run cases. Next validate dashboard queries against the published views.
+
+## AI/BI dashboard draft
+
+Generated dashboards/gasinsight.lvdash.json with five pages, 22 widgets and ten datasets. Added dashboard.py, tests/test_dashboard.py and scripts/check_dashboard.py. The local SQL check returned 700 district-sector rows, 317 EPC observations, 24 model summaries and six alerts. Operations fixtures are synthetic. All 42 unit tests passed. Draft import, SQL warehouse execution, filters and visual rendering remain unverified. No remote changes.

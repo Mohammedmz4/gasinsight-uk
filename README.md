@@ -89,3 +89,5 @@ After the local Silver build, install with `python -m pip install -e '.[ml]'` in
 After approval run `bash scripts/analytics_dev.sh` in the authenticated desktop terminal. Requires the deployed annual Silver data, pinned local EPC workbook, MLflow experiment permissions, notebook package access and a serverless environment compatible with scikit-learn 1.7.1. The script deploys the bundle, stages the aggregate ODS and starts analytics_dev. No schedule or model registration. The experiment is under the running user's workspace home as gasinsight-dev.
 
 See [analytics tables](docs/data_dictionary.md). A new run retains its own history. To investigate failures, inspect the notebook logs and MLflow run before retrying. Check ops.analytics_completed before using outputs. A failed attempt can leave unreferenced history rows. No cleanup runs automatically.
+
+[Databricks AI/BI dashboard draft and acceptance checks](dashboards/README.md)
