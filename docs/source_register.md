@@ -8,7 +8,7 @@ Preview accessed 26 December 2026. Local 2005 extract inspected 2026-12-26T18:28
 
 ## ONS geography
 
-[Office for National Statistics Open Geography Portal](https://geoportal.statistics.gov.uk/). Pending download and product-specific licence check. Select district boundaries and historical lookup by observed code vintage. Validate code uniqueness, unmatched codes and one-to-many changes before mapping. Never infer continuity from names.
+[Office for National Statistics Open Geography Portal](https://geoportal.statistics.gov.uk/). December 2025 district attributes and simplified boundaries verified below. Historical crosswalks remain outside the verified scope. Never infer continuity from names.
 
 ## Original manual download
 

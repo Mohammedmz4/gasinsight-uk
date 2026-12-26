@@ -93,3 +93,7 @@ Generated dashboards/gasinsight.lvdash.json with five pages, 22 widgets and ten 
 ## Dashboard draft and CI correction
 
 Owner created unpublished draft 01f20164b48e1a50848b46d228f37989 and reported a satisfactory initial visual review. CLI readback verified 5 pages, 22 widgets and 10 datasets. Individual interactions and live SQL results have not been independently checked. GitHub Actions #6 failed lint at the single-letter operations schema constant. Renamed the schema constants and included the draft creation helper. Regeneration produced byte-identical dashboard JSON. All 42 unit tests and ten local dataset checks passed. Ruff unavailable locally, pending CI rerun.
+
+## Portfolio handover
+
+Verified [GitHub Actions #7](https://github.com/Mohammedmz4/gasinsight-uk/actions/runs/51999373980) passed on b5780d3. Rewrote the README, moved engineering instructions into the runbook, corrected the source register and added the architecture diagram, one-page executive PDF and Cadent application guide. The brief charts use the 22 rows from sql/sector_trends.sql on local Gold. Verified the single-page PDF visually, checked local Markdown links, reran all 42 unit tests and checked all ten local dashboard datasets. Screenshots omitted at owner request. No publication or workspace changes.

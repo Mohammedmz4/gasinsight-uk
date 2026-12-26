@@ -1,10 +1,36 @@
 # GasInsight UK
 
-Local discovery and batch ingestion for a public, aggregate GB gas consumption portfolio project. No operational or fault inference. See [source register](docs/source_register.md), [discovery](docs/discovery.md) and [implementation log](docs/implementation_log.md).
+**How can gas use fall while the number of meters grows?** Between 2015 and 2025 the domestic meter count across Great Britain grew 7.23%, while weather-corrected consumption per meter fell 13.46%. Together those changes produced a 7.20% fall in domestic volume.
 
-## Run locally
+GasInsight UK is an independent portfolio project by Mohammed Shadab Khan. It helps a planning analyst separate changes in the number of meters from changes in usage, compare districts and investigate unusual year-on-year movements. It uses public aggregate data and has no access to customer or network asset records.
 
-From the repository root with Python 3.11+ (tested on Linux 3.13.5), use an isolated environment. The offline path needs only the standard library.
+[Executive brief (PDF)](docs/executive_brief.pdf) · [Architecture](docs/architecture.md) · [Dashboard definition](dashboards/gasinsight.lvdash.json) · [Runbook](docs/runbook.md)
+
+## What a planning analyst can learn
+
+| Change across 350 districts, 2015–2025 | Domestic | Non-domestic |
+|---|---:|---:|
+| Meter count | +7.23% | −12.87% |
+| Gas per meter | −13.46% | −1.91% |
+| Total volume | −7.20% | −14.53% |
+
+**Investigate the two sectors separately.** Domestic intensity declined in all 12 reported regions. Non-domestic intensity rose in four, including a 12.72% rise in the East Midlands. Check business mix and the meter base before extrapolating a national trend. [Regional results](docs/regional_analysis.md)
+
+**Treat energy efficiency as an association.** In 317 English and Welsh districts, the unadjusted correlation between median EPC score and domestic gas per meter was weak (−0.09). Regional adjustment and meter weighting changed the estimate. The sample cannot establish retrofit savings. [Statistical analysis](docs/epc_analysis.md)
+
+**Keep the simple benchmark.** Carrying forward the latest available intensity beat linear regression and a random forest on pooled mean absolute error in both sectors. Development folds simulate publication delays using revised records. Six of 1,388 annual changes exceeded a separate peer-based review threshold. Those flags support investigation only. [Model card](docs/model_card.md)
+
+## How the project runs
+
+Python validates DESNZ, ONS and MHCLG releases. Local scripts stage files in a Unity Catalog Volume. Databricks Jobs write Delta tables using PySpark and SQL. MLflow records development comparisons. Seven Gold views select the latest completed analytics batch. The private AI/BI draft contains five pages, 22 widgets and ten datasets. [Dashboard guide](dashboards/README.md)
+
+- **Repeatability.** Two cloud ingestion runs on one checksum produced distinct audit entries and unchanged counts of 7,773 Bronze, 15,546 Silver and 42 annual Gold rows.
+- **Geography.** All 350 district codes matched the 2025 ONS lookup. The map uses representative points. Historical boundary equivalence is unverified.
+- **Delivery.** GitHub Actions runs Ruff, Pytest and a wheel build. Development deployment is manual. The project has no automatic retraining, production promotion or live fault alerts.
+
+## Try it offline
+
+From the repository root on Linux or macOS with Python 3.11–3.13, run the tests and ingest the small synthetic fixture without credentials.
 
 ```bash
 python3 -m venv .venv
@@ -14,80 +40,6 @@ python -m unittest discover -s tests -v
 python -m gasinsight.ingestion.desnz tests/fixtures/sample.csv
 ```
 
-With package access, install the package and run the same suite under Pytest.
+[Source register and licences](docs/source_register.md) · [Data dictionary](docs/data_dictionary.md) · [Execution evidence](docs/implementation_log.md) · [Analytical SQL](sql/sector_trends.sql)
 
-```bash
-python -m pip install -e '.[dev]'
-python -m pytest -q
-ruff check src tests
-```
-
-## Stage the pinned December 2026 release
-
-Run `python -m gasinsight.ingestion.desnz` with network access. For manual import, save the [original CSV](https://assets.publishing.service.gov.uk/media/6b216830e5a4867a05ed26a9/gas_LA_stacked_2005-2025.csv) unedited as ~/Downloads/gas_LA_stacked_2005-2025.csv, then run
-
-```bash
-mkdir -p data/incoming
-cp -n ~/Downloads/gas_LA_stacked_2005-2025.csv data/incoming/
-python -m gasinsight.ingestion.desnz data/incoming/gas_LA_stacked_2005-2025.csv
-```
-
-Record actual download time separately for manual files. Local imports allow partial samples. Verify all 21 years and compare counts before promotion. Automatic download checks year presence but cannot detect every truncation. Review duplicates, missingness, zero meters and unparsed measures in the JSON. Each successful run adds a manifest under ignored data/landing. Equal bytes reuse the CSV. Changed bytes get a new SHA-256 path. Use one writer locally. A failed write can leave a partial file, so investigate integrity errors before retrying.
-
-## Workspace handoff
-
-Free Edition is provisional. After approval confirm workspace, Python compatibility and Volume permissions. Stage the verified CSV and matching manifest together under /Volumes/<catalog>/<schema>/<volume>/desnz/<sha256>/ using workspace upload if outbound access is restricted. Recheck checksum and row count before Bronze. No remote resources configured.
-
-## Local Bronze, Silver and Gold
-
-Use the run_id printed by the ingestion command above. Replace RUN_ID with that value.
-
-```bash
-python -m gasinsight.lake data/landing/RUN_ID.json
-```
-
-Use a manifest generated after encoding detection was added. For an older manifest, rerun ingestion first. The ignored data/lake.sqlite stores each source hash once. Use --database data/rebuild.sqlite to test changed transformation logic on a fresh database. See [table contracts](data_dictionary.md). The local runner accepts partial fixture releases, so select the verified hash from the [source register](source_register.md) for analysis.
-
-## Connect from a networked terminal
-
-Run `bash scripts/connect.sh github` to create or verify a private gasinsight-uk repository under your signed-in personal GitHub account and configure origin. Check the selected account first with gh auth status. No push is included. After an approved push to main, GitHub Actions runs Ruff, Pytest and a wheel build. Check your included Actions allowance before enabling runs.
-
-Install the [Databricks CLI](https://docs.databricks.com/aws/en/dev-tools/cli/install) and run `bash scripts/connect.sh databricks` to sign in via browser, save the local gasinsight-dev profile and validate the dev bundle. Use a dedicated profile name. Keep authentication files outside Git. Validation does not deploy or run the job. The bundle currently defines only a catalog inspection notebook. Confirm serverless jobs, a writable catalog and Volume access before adapting the local pipeline to Delta.
-
-## Development Delta job
-
-After approval to write to workspace, run `bash scripts/run_dev.sh` from the Linux project terminal with the authenticated gasinsight-dev profile. Requires the pinned local CSV, serverless jobs, schema creation on workspace, and managed Volume and table permissions. Stop on permission errors and review grants. No grants are changed by the script.
-
-The script validates and deploys the bundle, creates workspace.gasinsight_dev_{ops,bronze,silver,gold} and the ops landing Volume if absent, uploads the verified CSV without overwrite and runs annual_batch. It leaves workspace.default untouched. The CSV is small enough for driver parsing. Spark writes Delta tables and computes annual Gold values. Successful reruns append one ops.ingestion_manifest entry per run and insert missing data keys only. Tables commit separately. Check the successful run and manifest before using results. Changes to transformation logic on a previously loaded revision require a separate migration. No schedule is enabled.
-
-To repeat just the batch use `databricks bundle run -t dev -p gasinsight-dev annual_batch`. Verify 7,773 bronze.gas_raw, 15,546 silver.gas_area_year and 42 gold.gas_year_sector records for the pinned hash after both runs. These layer names refer to the development schemas above.
-
-## Check ONS geography
-
-Run `PYTHONPATH=src .venv/bin/python -m gasinsight.ingestion.ons` with network access and the pinned gas snapshot. Review data/ons under the printed hash and timestamp. The script withholds the joined 2025 lookup on unmatched codes. Repeated code sets do not prove historical boundary equivalence. No polygons or workspace writes are involved.
-
-## Local panel and map inputs
-
-With the pinned gas and ONS snapshots present, run `PYTHONPATH=src .venv/bin/python -m gasinsight.features` to generate the ignored data/panel-*.csv. Run `PYTHONPATH=src .venv/bin/python -m gasinsight.ingestion.boundaries` online for simplified WGS84 GeoJSON. The downloader checks code coverage and polygon presence, without topology validation. Use only for 2025 display. Keep ONS attribution from the source register on the map.
-
-## 2025 map data
-
-Run `PYTHONPATH=src .venv/bin/python -m gasinsight.geography` with pinned local inputs and SQLite Silver/Gold to produce data/gas_2025.geojson. Null ratios mean no meters. Keep the embedded attribution visible on maps.
-
-After approval, `bash scripts/geography_dev.sh` validates local inputs, deploys the development bundle, stages both ONS files and runs geography_2025. The job requires the previous annual batch. Join workspace.gasinsight_dev_gold.district_sector_2025 to workspace.gasinsight_dev_silver.district_2025 on code and geometry_revision = revision. Filter to one sector when drawing a map.
-
-See [regional analysis and benchmark reproduction](docs/regional_analysis.md) for the local 2015–2025 panel.
-
-[Aggregate EPC association analysis](docs/epc_analysis.md) covers England and Wales and includes reproduction commands.
-
-## Forest comparison and change review
-
-After the local Silver build, install with `python -m pip install -e '.[ml]'` in a Python 3.11–3.13 environment, then run `python -m gasinsight.review`. See [model card](docs/model_card.md). Outputs under data include forest_metrics.csv, forest_predictions.csv, change_review.csv and review_sensitivity.csv.
-
-## Development analytics job
-
-After approval run `bash scripts/analytics_dev.sh` in the authenticated desktop terminal. Requires the deployed annual Silver data, pinned local EPC workbook, MLflow experiment permissions, notebook package access and a serverless environment compatible with scikit-learn 1.7.1. The script deploys the bundle, stages the aggregate ODS and starts analytics_dev. No schedule or model registration. The experiment is under the running user's workspace home as gasinsight-dev.
-
-See [analytics tables](docs/data_dictionary.md). A new run retains its own history. To investigate failures, inspect the notebook logs and MLflow run before retrying. Check ops.analytics_completed before using outputs. A failed attempt can leave unreferenced history rows. No cleanup runs automatically.
-
-[Databricks AI/BI dashboard draft and acceptance checks](dashboards/README.md)
+Contains public sector information licensed under the Open Government Licence v3.0. Geography from the Office for National Statistics. Contains OS data © Crown copyright and database right 2025.
