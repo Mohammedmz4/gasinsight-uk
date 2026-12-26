@@ -16,3 +16,14 @@ Pooled mean absolute error in kWh per meter across six annual targets (2018–20
 | Non-domestic | 60,521 | 63,756 | 87,656 |
 
 The previous year is a useful retrospective benchmark. These methods use different information dates. [DESNZ release history](https://www.gov.uk/government/statistical-data-sets/stacked-gas-consumption-statistics-data) dates the 2023 release to 19 December 2024 and a correction to December 2025. A previous-year value could be unavailable at forecast time. All inputs are from one revised snapshot, including the longer lag. No operational accuracy claim follows. Years 2024–2025 were excluded from scoring but viewed descriptively. Next specify a common forecast date, recover historical releases where available and apply the same cutoff to every candidate.
+
+## Release-lag regression comparison
+
+Run `PYTHONPATH=src .venv/bin/python -m gasinsight.backtest` to generate data/release_backtest.csv. A simulated 1 May origin for 2021, 2022 and 2023 uses 2019, 2020 and 2021 respectively, based on the DESNZ release history above. Each fold fits separate domestic and non-domestic ordinary least squares regressions with an intercept and the value two gas years earlier. Expanding training outcomes begin in 2017 and end at the latest published year. Baseline predictions carry forward the latest available intensity. Both methods require positive meters at origin observation and target. Target-year meter counts only weight evaluation.
+
+| Sector | District-years | Carry MAE | Regression MAE | Carry RMSE | Regression RMSE |
+|---|---:|---:|---:|---:|---:|
+| Domestic | 1,041 | 1,524 | 1,567 | 1,730 | 1,774 |
+| Non-domestic | 1,041 | 75,511 | 77,244 | 132,886 | 134,351 |
+
+Errors in kWh per meter. Retain carry-forward for comparison. It also won on both weighted metrics. Only three target years were scored and all values come from the revised release. This simulates release delays without reconstructing historic snapshots. Do not compare directly with the earlier retrospective scores, which use other years and horizons. No 2024 or 2025 outcomes entered this comparison.

@@ -65,3 +65,7 @@ Ran sql/sector_trends.sql against local data/lake.sqlite using Python sqlite3. V
 ## Regional analysis
 
 Added gasinsight.analysis and tests/test_analysis.py. Ran the module on local SQLite and reconciled 264 regional rows to Gold. Generated 42 retrospective benchmark summaries. An exact floating-point assertion failed by less than 1e-12 and was changed to approximate equality. Reran unittest discovery. See regional_analysis.md for results and release timing limitations. No cloud changes.
+
+## Release-aware development benchmark
+
+Added backtest.py and test_backtest.py. Ran python -m gasinsight.backtest on local Silver. Carry-forward won pooled MAE and RMSE in both sectors. See regional_analysis.md for dates and limitations. Registered the EPC candidate without using its later data in training. No remote changes.

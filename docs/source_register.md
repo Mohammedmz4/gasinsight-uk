@@ -21,3 +21,7 @@ Owner supplied gas_LA_stacked_2005-2025.csv from the release above. Exact retrie
 ONS attribute response retrieved 2026-12-26T19:06:46.280810Z. Verified SHA-256 2b548ef46ccef887b2325570f2cfd5924aa0e332c94ebde365b1c7363dceec06. All 350 GB codes matched the DESNZ 2025 slice in both directions. 22 labels differ by exact string comparison. Polygon retrieval is separate and pending.
 
 GB district display geometry from the same ONS layer retrieved 2026-12-26T19:16:37.278471Z. SHA-256 853c1be27b61ad83ef2ea7a479a15d8ae6c3e0baec98818833cebe0c74a8b237. EPSG:4326, simplified by the service with maximum offset 0.0005 degrees and five decimal places. All 350 codes and ONS labels verified. Use the ONS and OS attribution above. Unsuitable for precise area measurements.
+
+## EPC candidate for descriptive analysis
+
+[MHCLG annual tables](https://www.gov.uk/government/statistical-data-sets/live-tables-on-energy-performance-of-new-and-existing-dwellings-in-england-and-wales-annual), [LT_4 2026 ODS](https://assets.publishing.service.gov.uk/media/6ae0bfb3779378370fd80a4b/LT_4_Map_data_-_Median_energy_efficiency_rating_2026.ods). Median rating by authority for England and Wales, derived from a deduplicated ten-year certificate sample. Exclude from historical training. File access, sheet structure, exact reference period, licence, counts and code overlap remain to be verified.
