@@ -51,3 +51,7 @@ Verified owner download hash and regenerated panel from pinned sources using pyt
 ## 2025 boundary verification
 
 Verified the owner-supplied GeoJSON digest and ran gasinsight.geography locally. All 228 polygons and 122 multipolygons passed code, label, coordinate bounds and closed ring checks. No full topology check. Both sectors reconciled to SQLite Gold for meters and GWh, with three null ratios each. Added an isolated development job, notebook, staging script and tests. All 24 unittest cases passed, bundle YAML parsed and bash syntax passed. Cloud validation and remote execution pending approval.
+
+## Geography deployment v3 and validation fix
+
+GitHub Actions #3 passed for 784682b. Owner deployed v3 and staged both files. Run 829478730592189 failed after the district MERGE because the count used the gas hash for geography. Corrected publish to join distinct incoming revision keys, including geometry_revision on joined Gold. No table reset needed. 26 tests passed, including post-merge SQL on SQLite with a prepopulated target, missing row and unrelated versions. Local map reconciled again. Databricks validation blocked by desktop keyring. Redeploy the fix and run geography_2025 using the staged files.

@@ -53,7 +53,14 @@ def publish(spark, frame, table, keys, expected):
     match = " AND ".join(f"t.{key}=s.{key}" for key in keys.split())
     spark.sql(f"MERGE INTO {table} t USING gi_incoming s ON {match} "
               "WHEN NOT MATCHED THEN INSERT *")
-    count = spark.sql(f"SELECT count(*) FROM {table} WHERE revision='{REV}'").first()[0]
+    # Scope to the incoming snapshot, including both revisions for joined facts.
+    versions = [k for k in keys.split() if k == "revision" or k.endswith("_revision")]
+    columns = ", ".join(versions)
+    count = spark.sql(
+        f"SELECT count(*) FROM {table} JOIN "
+        f"(SELECT DISTINCT {columns} FROM gi_incoming) incoming_versions "
+        f"USING ({columns})"
+    ).first()[0]
     if count != expected:
         raise ValueError(f"{table} has {count} rows, expected {expected}")
 
