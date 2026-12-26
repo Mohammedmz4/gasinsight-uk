@@ -89,3 +89,7 @@ Added analytics.py, analytics_dev notebook and bundle job, scripts/analytics_dev
 ## AI/BI dashboard draft
 
 Generated dashboards/gasinsight.lvdash.json with five pages, 22 widgets and ten datasets. Added dashboard.py, tests/test_dashboard.py and scripts/check_dashboard.py. The local SQL check returned 700 district-sector rows, 317 EPC observations, 24 model summaries and six alerts. Operations fixtures are synthetic. All 42 unit tests passed. Draft import, SQL warehouse execution, filters and visual rendering remain unverified. No remote changes.
+
+## Dashboard draft and CI correction
+
+Owner created unpublished draft 01f20164b48e1a50848b46d228f37989 and reported a satisfactory initial visual review. CLI readback verified 5 pages, 22 widgets and 10 datasets. Individual interactions and live SQL results have not been independently checked. GitHub Actions #6 failed lint at the single-letter operations schema constant. Renamed the schema constants and included the draft creation helper. Regeneration produced byte-identical dashboard JSON. All 42 unit tests and ten local dataset checks passed. Ruff unavailable locally, pending CI rerun.

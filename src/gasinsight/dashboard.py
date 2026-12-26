@@ -6,8 +6,8 @@ from pathlib import Path
 from gasinsight.features import districts
 from gasinsight.geography import GEO, REV, polygons
 
-G = "workspace.gasinsight_dev_gold."
-O = "workspace.gasinsight_dev_ops."
+GOLD_SCHEMA = "workspace.gasinsight_dev_gold."
+OPS_SCHEMA = "workspace.gasinsight_dev_ops."
 
 
 def point(geometry):
@@ -84,14 +84,14 @@ def build(features):
     page("overview", "01  Demand overview")
     data("annual", f"""
         WITH totals AS (SELECT year, sector, SUM(gwh) AS gas, SUM(meters) AS meters
-        FROM {G}regional_trends GROUP BY year, sector)
+        FROM {GOLD_SCHEMA}regional_trends GROUP BY year, sector)
         SELECT CAST(year AS STRING) AS gas_year, sector, ROUND(gas/1000,2) AS twh,
         meters, ROUND(gas*1000000/meters,0) AS kwh_per_meter,
         ROUND(100*(gas/LAG(gas) OVER(PARTITION BY sector ORDER BY year)-1),2) AS yoy_pct
         FROM totals ORDER BY year, sector""")
     data("headline", f"""SELECT ROUND(SUM(gwh)/1000,2) AS twh, SUM(meters) AS meters,
         ROUND(SUM(gwh)*1000000/SUM(meters),0) AS kwh_per_meter
-        FROM {G}regional_trends WHERE year=2025 AND sector='domestic'""")
+        FROM {GOLD_SCHEMA}regional_trends WHERE year=2025 AND sector='domestic'""")
     for i, (col, label) in enumerate([("twh", "Domestic TWh"), ("meters", "Domestic meters"),
                                      ("kwh_per_meter", "Domestic kWh per meter")]):
         widget("headline", "counter", label+" · 2025", col, (2*i, 0, 2, 3))
@@ -105,7 +105,7 @@ def build(features):
     data("regions", f"""SELECT region, sector,
         ROUND(100*(MAX(CASE WHEN year=2025 THEN kwh_per_meter END) /
         MAX(CASE WHEN year=2015 THEN kwh_per_meter END)-1),2) AS change_pct
-        FROM {G}regional_trends WHERE year IN (2015,2025)
+        FROM {GOLD_SCHEMA}regional_trends WHERE year IN (2015,2025)
         GROUP BY region,sector ORDER BY region""")
     widget("regions", "filter-single-select", "Regional comparison · sector", "sector",
            (0, 17, 6, 2), default="domestic")
@@ -123,7 +123,7 @@ def build(features):
         CAST(p.lon AS DOUBLE) AS longitude,d.meters,ROUND(d.gwh,2) AS gwh,
         ROUND(d.kwh_per_meter,0) AS kwh_per_meter,
         CASE WHEN d.meters=0 THEN 'No meters' ELSE 'Reported' END AS coverage
-        FROM {G}district_sector_2025 d JOIN points p ON d.code=p.code
+        FROM {GOLD_SCHEMA}district_sector_2025 d JOIN points p ON d.code=p.code
         WHERE d.revision='{REV}' AND d.geometry_revision='{GEO}'""")
     widget("places", "filter-single-select", "Sector · 2025", "sector", (0, 0, 3, 2), default="domestic")
     widget("places", "filter-single-select", "District", "district", (3, 0, 3, 2))
@@ -136,11 +136,11 @@ def build(features):
 
     page("epc", "03  Energy efficiency")
     data("ratings", f"""SELECT e.score, ROUND(e.kwh,1) AS kwh_per_meter,e.region,
-        d.district,e.meters FROM {G}epc_districts e JOIN {G}district_sector_2025 d
+        d.district,e.meters FROM {GOLD_SCHEMA}epc_districts e JOIN {GOLD_SCHEMA}district_sector_2025 d
         ON e.code=d.code AND e.gas_revision=d.revision WHERE d.sector='domestic'
         AND d.geometry_revision='{GEO}' AND e.kwh IS NOT NULL""")
     data("estimates", f"""SELECT regional,weighted,n,ROUND(slope,1) AS slope,
-        ROUND(low,1) AS lower_95,ROUND(high,1) AS upper_95 FROM {G}epc_estimates""")
+        ROUND(low,1) AS lower_95,ROUND(high,1) AS upper_95 FROM {GOLD_SCHEMA}epc_estimates""")
     widget("ratings", "filter-single-select", "Region · scatter only", "region", (0, 0, 6, 2))
     widget("ratings", "scatter", "Median EPC score and domestic gas use",
            "score kwh_per_meter region district meters", (0, 2, 6, 8),
@@ -153,7 +153,7 @@ def build(features):
     page("models", "04  Forecast evaluation")
     data("models", f"""SELECT sector,fold,method,n,ROUND(mae,1) AS mae,ROUND(rmse,1) AS rmse,
         ROUND(weighted_mae,1) AS weighted_mae,ROUND(weighted_rmse,1) AS weighted_rmse
-        FROM {G}model_metrics""")
+        FROM {GOLD_SCHEMA}model_metrics""")
     widget("models", "filter-single-select", "Sector", "sector", (0, 0, 3, 2), default="domestic")
     widget("models", "filter-single-select", "Evaluation period", "fold", (3, 0, 3, 2), default="pooled")
     widget("models", "bar", "Mean absolute error · lower is better", "method mae", (0, 2, 6, 6),
@@ -165,10 +165,10 @@ def build(features):
     page("review", "05  Review and refresh")
     data("alerts", f"""SELECT year,sector,area,ROUND(change_pct,2) AS change_pct,
         ROUND(median_pct,2) AS sector_median_pct,prior_meters,meters
-        FROM {G}change_review WHERE flagged ORDER BY year DESC,sector,area""")
+        FROM {GOLD_SCHEMA}change_review WHERE flagged ORDER BY year DESC,sector,area""")
     data("loads", f"""SELECT completed_at,source_rows,run_id,revision
-        FROM {O}ingestion_manifest ORDER BY completed_at DESC LIMIT 10""")
-    data("runs", f"""SELECT completed_at,batch_revision FROM {O}analytics_completed
+        FROM {OPS_SCHEMA}ingestion_manifest ORDER BY completed_at DESC LIMIT 10""")
+    data("runs", f"""SELECT completed_at,batch_revision FROM {OPS_SCHEMA}analytics_completed
         ORDER BY completed_at DESC LIMIT 5""")
     widget("alerts", "table", "Unusual changes in gas use per meter",
            "year sector area change_pct sector_median_pct prior_meters meters", (0, 0, 6, 7),

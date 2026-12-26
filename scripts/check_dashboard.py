@@ -5,7 +5,7 @@ import json
 import sqlite3
 from pathlib import Path
 
-from gasinsight.dashboard import G, O, GEO, REV
+from gasinsight.dashboard import GOLD_SCHEMA, OPS_SCHEMA, GEO, REV
 
 db = sqlite3.connect(":memory:")
 
@@ -50,7 +50,7 @@ expected = dict(regions=24, annual=22, headline=1, places=700, ratings=317, esti
 columns = {}
 for dataset in draft["datasets"]:
     name = dataset["name"]
-    sql = "".join(dataset["queryLines"]).replace(G, "").replace(O, "")
+    sql = "".join(dataset["queryLines"]).replace(GOLD_SCHEMA, "").replace(OPS_SCHEMA, "")
     result = db.execute(sql)
     columns[name] = {d[0] for d in result.description}
     rows = result.fetchall()
