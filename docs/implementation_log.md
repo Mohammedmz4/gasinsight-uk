@@ -69,3 +69,7 @@ Added gasinsight.analysis and tests/test_analysis.py. Ran the module on local SQ
 ## Release-aware development benchmark
 
 Added backtest.py and test_backtest.py. Ran python -m gasinsight.backtest on local Silver. Carry-forward won pooled MAE and RMSE in both sectors. See regional_analysis.md for dates and limitations. Registered the EPC candidate without using its later data in training. No remote changes.
+
+## EPC snapshot
+
+Inspected MHCLG ODS metadata and notes. Ran gasinsight.ingestion.epc twice and gasinsight.epc_analysis locally. Verified all four slopes and HC1 standard errors independently with NumPy design matrices to relative tolerance 1e-9. All 35 tests passed. See docs/epc_analysis.md for coverage, assumptions and limitations. No remote changes.

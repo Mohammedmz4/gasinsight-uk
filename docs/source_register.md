@@ -25,3 +25,9 @@ GB district display geometry from the same ONS layer retrieved 2026-12-26T19:16:
 ## EPC candidate for descriptive analysis
 
 [MHCLG annual tables](https://www.gov.uk/government/statistical-data-sets/live-tables-on-energy-performance-of-new-and-existing-dwellings-in-england-and-wales-annual), [LT_4 2026 ODS](https://assets.publishing.service.gov.uk/media/6ae0bfb3779378370fd80a4b/LT_4_Map_data_-_Median_energy_efficiency_rating_2026.ods). Median rating by authority for England and Wales, derived from a deduplicated ten-year certificate sample. Exclude from historical training. File access, sheet structure, exact reference period, licence, counts and code overlap remain to be verified.
+
+## EPC LT 4.1 verified
+
+Owner supplied the MHCLG ODS above. Inspected 26 December 2026 at approximately 19:29 UTC. Exact download timestamp unknown. SHA-256 82d6863cf5cc791f8811a03bb11e4b0dda7b79cdc32319003fdd431bf31e6344. Annual, published 29 October 2026. Contains public sector information licensed under the Open Government Licence v3.0 except where otherwise stated. Source is the Energy Performance Certificates for Buildings Register for England and Wales.
+
+Sheet LT_1_1, header row 4, contains 318 unique authority codes and five complete integer median score columns. All Dwellings ranges from 49 to 77. The April 2016–March 2026 sample retains one latest valid certificate per dwelling. No coverage denominator in this sheet. All codes match 2025 England and Wales gas authorities. Do not extrapolate to Scotland or treat code matches as historical boundary proof.
