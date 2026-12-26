@@ -73,3 +73,7 @@ Added backtest.py and test_backtest.py. Ran python -m gasinsight.backtest on loc
 ## EPC snapshot
 
 Inspected MHCLG ODS metadata and notes. Ran gasinsight.ingestion.epc twice and gasinsight.epc_analysis locally. Verified all four slopes and HC1 standard errors independently with NumPy design matrices to relative tolerance 1e-9. All 35 tests passed. See docs/epc_analysis.md for coverage, assumptions and limitations. No remote changes.
+
+## Forest and change review
+
+Ran PYTHONPATH=src ~/miniconda3/envs/ai/bin/python -m gasinsight.review twice using installed scikit-learn 1.7.1. Identical metrics hashes. Added optional ml dependency, review module, tests and model card. 38 unittest tests passed with the project environment. Six review flags across 1,388 eligible changes. No remote deployment or MLflow registration. Next investigate the flagged changes and prepare dashboard views.

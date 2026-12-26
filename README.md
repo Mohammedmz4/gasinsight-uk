@@ -79,3 +79,7 @@ After approval, `bash scripts/geography_dev.sh` validates local inputs, deploys 
 See [regional analysis and benchmark reproduction](docs/regional_analysis.md) for the local 2015–2025 panel.
 
 [Aggregate EPC association analysis](docs/epc_analysis.md) covers England and Wales and includes reproduction commands.
+
+## Forest comparison and change review
+
+After the local Silver build, install with `python -m pip install -e '.[ml]'` in a Python 3.11–3.13 environment, then run `python -m gasinsight.review`. See [model card](docs/model_card.md). Outputs under data include forest_metrics.csv, forest_predictions.csv, change_review.csv and review_sensitivity.csv.
