@@ -55,3 +55,9 @@ Verified the owner-supplied GeoJSON digest and ran gasinsight.geography locally.
 ## Geography deployment v3 and validation fix
 
 GitHub Actions #3 passed for 784682b. Owner deployed v3 and staged both files. Run 829478730592189 failed after the district MERGE because the count used the gas hash for geography. Corrected publish to join distinct incoming revision keys, including geometry_revision on joined Gold. No table reset needed. 26 tests passed, including post-merge SQL on SQLite with a prepopulated target, missing row and unrelated versions. Local map reconciled again. Databricks validation blocked by desktop keyring. Redeploy the fix and run geography_2025 using the staged files.
+
+## Geography recovery and first descriptive results
+
+Commit 897aabf passed [CI #4](https://github.com/Mohammedmz4/gasinsight-uk/actions/runs/51996476134). Owner validated, redeployed and reran geography_2025. [Run 658507084919117](https://dbc-d770efb7-5e68.cloud.databricks.com/jobs/310666984130730/runs/658507084919117) succeeded in 32 seconds. The job checked 350 Silver districts, the joined measures against gas Silver before publication and 700 Gold rows for the revision pair. No direct inspection of the failed run's table state.
+
+Ran sql/sector_trends.sql against local data/lake.sqlite using Python sqlite3. Verified 22 sector-years with 350 areas each. All 26 unit tests passed. Across the reported areas from 2015 to 2025, domestic meters rose 7.23% while weather-corrected consumption per meter fell 13.46% and total GWh fell 7.20%. Non-domestic meters fell 12.87%, consumption per meter fell 1.91% and GWh fell 14.53%. Ratios use sector totals. These changes do not identify causes or control for customer mix. The latest year has been viewed descriptively. Freeze evaluation rules before model comparisons and document publication lags.
