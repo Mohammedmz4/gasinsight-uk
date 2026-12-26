@@ -15,3 +15,7 @@ Ran python -m gasinsight.ingestion.desnz ~/Downloads/gas_LA_stacked_2005-2025.cs
 ## Phase 2 — local batch
 
 Added src/gasinsight/lake.py, tests/test_lake.py, README instructions and docs/data_dictionary.md. Ran python -m gasinsight.lake data/landing/4ff7bd322b1044039b12419aa0eb4f25.json twice. SQLite recorded 7,773 Bronze, 15,546 Silver, 42 Gold and 0 quarantine rows. Second build reused the revision. Independently grouped original CSV fields with Decimal and checked all 42 area counts, meter totals, GWh sums and weighted ratios. python -m unittest discover -s tests passed 13/13 including blocked duplicate and invalid revisions, checksum failure, reruns and weighted means. Local only. Verify ONS coverage and boundary vintage before spatial analysis. Databricks integration awaits approval.
+
+## GitHub and Databricks setup
+
+Owner selected private GitHub visibility and supplied the Free Edition workspace URL. gh repo create failed on DNS. No origin, push, workspace login or deployment. Added scripts/connect.sh, GitHub Actions Python CI, databricks.yml and a read-only catalog inspection notebook. bash -n passed, GitHub creation path exercised with shell mocks, both YAML documents parsed and 13 local tests passed. CLI missing, so bundle schema validation, remote permissions and CI remain unverified. Next authenticate on a networked machine and verify private origin before any approved push.

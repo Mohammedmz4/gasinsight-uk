@@ -47,3 +47,9 @@ python -m gasinsight.lake data/landing/RUN_ID.json
 ```
 
 Use a manifest generated after encoding detection was added. For an older manifest, rerun ingestion first. The ignored data/lake.sqlite stores each source hash once. Use --database data/rebuild.sqlite to test changed transformation logic on a fresh database. See [table contracts](data_dictionary.md). The local runner accepts partial fixture releases, so select the verified hash from the [source register](source_register.md) for analysis.
+
+## Connect from a networked terminal
+
+Run `bash scripts/connect.sh github` to create or verify a private gasinsight-uk repository under your signed-in personal GitHub account and configure origin. Check the selected account first with gh auth status. No push is included. After an approved push to main, GitHub Actions runs Ruff, Pytest and a wheel build. Check your included Actions allowance before enabling runs.
+
+Install the [Databricks CLI](https://docs.databricks.com/aws/en/dev-tools/cli/install) and run `bash scripts/connect.sh databricks` to sign in via browser, save the local gasinsight-dev profile and validate the dev bundle. Use a dedicated profile name. Keep authentication files outside Git. Validation does not deploy or run the job. The bundle currently defines only a catalog inspection notebook. Confirm serverless jobs, a writable catalog and Volume access before adapting the local pipeline to Delta.

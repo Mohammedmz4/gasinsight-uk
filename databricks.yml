@@ -1,0 +1,23 @@
+bundle:
+  name: gasinsight-uk
+
+sync:
+  exclude:
+    - data/**
+    - .venv/**
+    - GasInsight_UK_Codex_Handoff*
+    - .env*
+
+targets:
+  dev:
+    mode: development
+    workspace:
+      host: https://dbc-d770efb7-5e68.cloud.databricks.com
+    resources:
+      jobs:
+        workspace_check:
+          name: gasinsight-workspace-check
+          tasks:
+            - task_key: inspect_catalog
+              notebook_task:
+                notebook_path: ./notebooks/workspace_check.py
